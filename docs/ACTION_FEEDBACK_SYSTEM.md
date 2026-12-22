@@ -18,15 +18,18 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 - First-person tool model with distinct axe/pick visibility and a timed prepare, swing, impact and recovery cycle.
 - Resource-specific impact sound and material-colored debris.
 - Target recoil, staged visible crack marks and impact response.
-- Resource pickup motes moving toward the camera.
+- Resource pickup motes and a HUD counter flight animation that travels from the world impact position to the matching resource counter.
+- Tree-specific falling motion and detachable rock/crystal fracture pieces with short physics arcs.
+- Cancellable queued actions and an automatic repeated-action controller API with bounded queue capacity.
+- Runtime counters for tree falls, fracture pieces, HUD flights and visual errors.
 - Event counters exposed to browser smoke tests.
 - Visual/audio exceptions are isolated from the resource transaction.
 
 ## Current limitations / next iterations
 
 - The first-person tool is a procedural prototype, not a final authored character rig or skeletal animation.
-- Tree falling, resource-specific fracture meshes, hand/arm animation, spatialized audio, pooled crack cleanup and full inventory-icon flight remain follow-up work.
-- Harvest action is the first integrated action type; construction, machine controls, pickup, portal repair and combat should be migrated to the same event contract.
+- Tree/rock break presentation is a procedural prototype; authored high-quality fracture meshes, debris pooling, spatialized audio and full hand/arm skeletal animation remain follow-up work.
+- Harvest action is the first integrated action type; construction, machine controls, pickup, portal repair and combat still need adapters to the same event contract.
 - Automated smoke tests validate lifecycle and reward behavior; visual acceptance still requires real browser screenshots and multi-angle review.
 
 ## Acceptance gates
