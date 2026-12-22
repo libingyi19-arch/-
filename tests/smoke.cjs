@@ -1,5 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+fs.mkdirSync('artifacts/screenshots', { recursive: true });
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
@@ -16,7 +18,10 @@ const assert = require('node:assert/strict');
     const ready = await page.evaluate(() => Boolean(window.__wildfrontTest && document.querySelector('#game canvas')));
     assert(ready, '3D module did not initialize: ' + errors.join(' | ') + ' | title=' + await page.title());
     assert.equal(await page.locator('#start').isVisible(), true, 'game should show the world-entry screen');
+    await page.screenshot({ path: 'artifacts/screenshots/01-world-entry.png', fullPage: true });
     await page.locator('#startBtn').click();
+    await page.waitForTimeout(1800);
+    await page.screenshot({ path: 'artifacts/screenshots/02-first-person-world.png', fullPage: true });
     const initial = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert(initial.resources > 20, 'the world should contain harvestable objects');
 
