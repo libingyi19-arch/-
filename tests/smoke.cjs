@@ -47,6 +47,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     assert.equal(feedback.targetFeedback, 23, 'each hit should emit one target feedback event');
     assert.equal(feedback.completed, 23, 'every harvesting action should complete');
     assert.equal(feedback.rewards, 7, 'three trees, two stone nodes and two crystal nodes should each reward exactly once');
+    assert.equal(feedback.levelUpEffects, 1, 'reaching a new workshop level should trigger one level-up effect');
     assert(feedback.dropped === 0, 'normal-paced harvesting should not overflow the action queue');
     assert.equal(feedback.treeFalls, 3, 'each harvested tree should fall exactly once');
     assert.equal(feedback.lootFlights, 7, 'each completed node should fly one reward indicator to the HUD');
