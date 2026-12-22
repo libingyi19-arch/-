@@ -27,7 +27,7 @@
 <div id="cross"></div><div id="target">探索荒野，寻找资源</div>
 <div id="leftInfo" class="glass"><div>工坊等级 <b id="level">1</b>　经验 <b id="xp">0</b></div><div id="xpbar"><i id="xpfill"></i></div><div style="margin-top:5px">自动产出 <b id="income">0</b> / 秒</div></div>
 <div id="bottom"></div>
-<div id="hint">WASD 移动 · 鼠标转向 · 左键采集 · 右键放置 · E 工坊</div>
+<div id="hint">WASD 移动 · 鼠标转向 · 左键采集（长按连续采集） · 右键放置 · E 工坊</div>
 <div id="actions"><button class="action" id="craftBtn"><b>⚒ 制作台</b><small>工具与设施</small></button><button class="action" id="worldBtn"><b>⌂ 边境地图</b><small>扩建与跃迁</small></button></div>
 <div id="panel" class="glass"><div class="panelHead"><h2 id="panelTitle">制作台</h2><button class="close" id="closePanel">关闭</button></div><div id="panelBody"></div></div>
 <div id="toast"></div>
@@ -37,7 +37,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 (()=>{
 const $=id=>document.getElementById(id),mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700||new URLSearchParams(location.search).get('test')==='1';
-if(mobile){$('touch').style.display='block';$('startHelp').textContent='手机：左侧摇杆移动，右侧空白区域滑动转向，右侧按钮采集、放置和交互。'}
+if(mobile){$('touch').style.display='block';$('startHelp').textContent='手机：左侧摇杆移动，右侧空白区域滑动转向，右侧按钮采集、放置和交互；长按采集可连续采集。'}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8dc4c2);scene.fog=new THREE.Fog(0x8dc4c2,23,58);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.7,8);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('game').appendChild(renderer.domElement);
@@ -134,7 +134,7 @@ const ActionFeedbackSystem=(()=>{
  }
  function productionPulse(worldPos,amount){try{burst(worldPos,'energy',6,'pickup');flyToHud('energy',amount,worldPos);metrics.productionPulses++}catch(e){metrics.visualErrors++}}
  function gesture(kind,worldPos){if(queue.length>=6){metrics.dropped++;toast('动作队列已满，请稍候');return false}queue.push({id:++serial,target:null,mode:'gesture',tool:state.selected,kind,position:worldPos.clone(),phase:'prepare',time:0,settled:false});metrics.started++;emit('ActionStart',{actionId:serial,kind,position:worldPos});return true}
- function startAuto(o){if(!o||!resources.includes(o))return false;autoTarget=o;autoClock=.62;return true}
+ function startAuto(o){if(!o||!resources.includes(o))return false;unlockSound();autoTarget=o;autoClock=.62;return true}
  function stopAuto(){autoTarget=null;autoClock=0}
  function cancel(reason='cancelled'){if(active){emit('ActionCancel',{actionId:active.id,target:active.target,settled:active.settled,reason});active=null}for(const a of queue)emit('ActionCancel',{actionId:a.id,target:a.target,settled:a.settled,reason});queue.length=0;stopAuto();tool.rotation.set(0,0,0);tool.position.set(.48,-.43,-.82);arm.rotation.set(0,0,0)}
  function snapshot(){return {...metrics,queued:queue.length,active:!!active,auto:!!autoTarget}}
