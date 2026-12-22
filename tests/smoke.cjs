@@ -57,6 +57,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert.equal(state.axe, 1, 'crafting should unlock the stone axe'); console.log('PASS: crafting');
     await page.locator('#closePanel').click();
+    await page.locator('#bottom [data-slot="1"]').click();
     await harvest('wood', 2, 2);
     await harvest('stone', 3, 2);
     await page.locator('#craftBtn').click();
