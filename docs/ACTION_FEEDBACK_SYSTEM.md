@@ -1,0 +1,39 @@
+# Action Feedback System
+
+**Status:** Implemented prototype; runtime acceptance in progress.  
+**Scope:** Player harvesting and reusable interaction lifecycle, designed to extend to construction, pickup, machinery, combat and production.
+
+## Architecture
+
+`ActionFeedbackSystem` owns the presentation lifecycle and emits:
+- `ActionStart`
+- `Hit`
+- `Reward`
+- `ActionComplete`
+
+Gameplay remains authoritative. A resource is damaged and rewarded at most once per action, in the hit/commit stage. Visual effects and audio are best-effort consumers; their failure must not roll back or duplicate the reward. The action queue serializes rapid inputs and supports continuous repeated actions without overlapping the same first-person tool animation.
+
+## Implemented in this prototype
+
+- First-person tool model with distinct axe/pick visibility and a timed prepare, swing, impact and recovery cycle.
+- Resource-specific impact sound and material-colored debris.
+- Target recoil, staged visible crack marks and impact response.
+- Resource pickup motes moving toward the camera.
+- Event counters exposed to browser smoke tests.
+- Visual/audio exceptions are isolated from the resource transaction.
+
+## Current limitations / next iterations
+
+- The first-person tool is a procedural prototype, not a final authored character rig or skeletal animation.
+- Tree falling, resource-specific fracture meshes, hand/arm animation, spatialized audio, pooled crack cleanup and full inventory-icon flight remain follow-up work.
+- Harvest action is the first integrated action type; construction, machine controls, pickup, portal repair and combat should be migrated to the same event contract.
+- Automated smoke tests validate lifecycle and reward behavior; visual acceptance still requires real browser screenshots and multi-angle review.
+
+## Acceptance gates
+
+1. Input starts a valid action and the correct tool presentation is selected.
+2. Impact timing drives target recoil, cracks, debris and audio.
+3. Resource state changes and reward settlement occur exactly once.
+4. Rapid repeated inputs serialize cleanly; completion does not stall.
+5. Visual/audio failure does not block gameplay settlement.
+6. Runtime screenshots and desktop/mobile performance measurements are attached before production acceptance.
