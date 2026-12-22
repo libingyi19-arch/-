@@ -57,6 +57,7 @@ const assert = require('node:assert/strict');
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.__wildfrontTest);
     const afterReload = await page.evaluate(() => window.__wildfrontTest.snapshot());
+    console.log('SAVE DEBUG', JSON.stringify({beforeReload, afterReload}));
     assert.equal(afterReload.solar, 1, 'machine count should persist');
     assert.equal(afterReload.placed, 1, 'machine should be rebuilt at its saved position');
     assert(afterReload.resources < initial.resources, 'harvested world objects should stay removed after reload');
