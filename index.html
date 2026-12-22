@@ -59,7 +59,7 @@ const defs=[
 const cost=(d,i)=>Math.floor(d.base*Math.pow(d.growth,data.buildings[i]));
 const mult=()=>data.level*(1+data.prestige*.25);
 const rate=()=>data.buildings.reduce((s,n,i)=>s+n*defs[i].rate,0)*mult();
-const clickPower=()=>Math.max(1,data.level*2+rate()*.08)*(1+data.prestige*.25);
+const clickPower=()=>Math.max(1,data.level*2+rate()*.08);
 function gain(n){data.energy+=n;data.total+=n}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
 function render(){
