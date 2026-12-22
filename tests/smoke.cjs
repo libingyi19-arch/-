@@ -60,6 +60,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     await page.locator('#closePanel').click();
     await page.locator('#bottom [data-slot="1"]').click();
     await harvest('wood', 2, 2);
+    await page.screenshot({ path: 'artifacts/screenshots/04-axe-equipped.png', fullPage: true });
     await harvest('stone', 3, 2);
     await page.locator('#craftBtn').click();
     await page.locator('.recipe').nth(2).locator('button').click();
