@@ -1,4 +1,4 @@
-name: Browser smoke test
+name: Browser smoke test and Pages deployment
 
 on:
   push:
@@ -23,6 +23,31 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start local web server
-        run: python3 -m http.server 4173 --directory . > /tmp/nebula-http.log 2>&1 &
+        run: |
+          python3 -m http.server 4173 --directory . > /tmp/nebula-http.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
       - name: Run browser smoke tests
         run: npm run test:smoke
+
+  deploy:
+    needs: chromium-smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4
