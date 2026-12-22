@@ -139,7 +139,7 @@ const ActionFeedbackSystem=(()=>{
  function startAuto(o){if(!o||!resources.includes(o))return false;unlockSound();autoTarget=o;autoClock=.62;return true}
  function stopAuto(){autoTarget=null;autoClock=0}
  function cancel(reason='cancelled'){if(active){emit('ActionCancel',{actionId:active.id,target:active.target,settled:active.settled,reason});active=null}for(const a of queue)emit('ActionCancel',{actionId:a.id,target:a.target,settled:a.settled,reason});queue.length=0;stopAuto();tool.rotation.set(0,0,0);tool.position.set(.04,-.42,-1.25);arm.rotation.set(0,0,0)}
- function snapshot(){return {...metrics,queued:queue.length,active:!!active,auto:!!autoTarget,rigVisible:camera.parent===scene&&arm.parent===camera&&tool.parent===camera&&arm.visible&&tool.visible}}
+ function snapshot(){return {...metrics,queued:queue.length,active:!!active,auto:!!autoTarget,rigVisible:camera.parent===scene&&arm.parent===camera&&tool.parent===camera&&arm.visible&&tool.visible,toolActive:handle.visible&&head.visible,toolMode:toolMode(state.selected)}}
  return {enqueue,gesture,productionPulse,setTool,startAuto,stopAuto,cancel,update,snapshot,on};
 })();
 
