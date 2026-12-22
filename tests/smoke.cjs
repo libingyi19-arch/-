@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const parseAmount = text => {
-  const match = text.replaceAll(',', '').trim().match(/^([\\d.]+)(K|M|B|T|Qa|Qi)?$/);
+  const match = text.replaceAll(',', '').trim().match(/^([\d.]+)(K|M|B|T|Qa|Qi)?$/);
   if (!match) return NaN;
   const scale = { K: 1e3, M: 1e6, B: 1e9, T: 1e12, Qa: 1e15, Qi: 1e18 };
   return Number(match[1]) * (scale[match[2]] || 1);
