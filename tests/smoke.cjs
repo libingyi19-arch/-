@@ -78,6 +78,12 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     assert.equal(state.solar, 1, 'placing a solar machine should start passive production');
     assert.equal(state.kitSolar, 0, 'placing should consume the crafted machine kit');
     assert.equal(state.placed, 1, 'placed machine should be recorded in the world'); console.log('PASS: machine placement and shared build feedback');
+    assert.equal(await page.evaluate(() => window.__wildfrontTest.aimAtMachine()), true, 'the placed machine should be targetable for operation');
+    const beforeMachineUse = await page.evaluate(() => window.__wildfrontTest.feedback().started);
+    await page.keyboard.press('E');
+    await page.waitForFunction(n => { const f = window.__wildfrontTest.feedback(); return f.started > n && !f.active && f.queued === 0; }, beforeMachineUse, { timeout: 6000 });
+    await page.screenshot({ path: 'artifacts/screenshots/05-machine-interaction.png', fullPage: true });
+    console.log('PASS: machine operation feedback');
 
     const beforeAutoHits = await page.evaluate(() => window.__wildfrontTest.feedback().hits);
     assert.equal(await page.evaluate(() => window.__wildfrontTest.autoHarvest('wood')), true, 'auto harvesting should start on a valid resource');
