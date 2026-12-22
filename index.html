@@ -94,7 +94,7 @@ let autosave=0,uiTimer=0,day=0;function animate(){requestAnimationFrame(animate)
 animate();ui();
 if(new URLSearchParams(location.search).get('test')==='1')window.__wildfrontTest={
  aimAt(type){const o=resources.find(r=>r.type===type);if(!o)return false;const x=o.mesh.position.x,z=o.mesh.position.z;for(let i=0;i<12;i++){const a=i*Math.PI/6;camera.position.set(x+Math.cos(a)*3,1.7,z+Math.sin(a)*3);const dx=x-camera.position.x,dz=z-camera.position.z;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(-1,Math.hypot(dx,dz));camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;camera.updateMatrixWorld(true);getTarget();if(target===o)return true}return false},
- snapshot(){return {wood:state.wood,stone:state.stone,crystal:state.crystal,ore:state.ore,energy:state.energy,axe:state.axe,pick:state.pick,solar:state.solar,drill:state.drill,kitSolar:state.kitSolar,kitDrill:state.kitDrill,level:state.level,resources:resources.length,placed:state.placed.length,removed:state.removed.length}},
+ snapshot(){return {wood:state.wood,stone:state.stone,crystal:state.crystal,ore:state.ore,energy:state.energy,axe:state.axe,pick:state.pick,solar:state.solar,drill:state.drill,kitSolar:state.kitSolar,kitDrill:state.kitDrill,level:state.level,resources:resources.length,placed:state.placed.length,removed:state.removed.length,removedPositions:state.removed,remainingPositions:resources.map(o=>[o.mesh.position.x,o.mesh.position.z])}},
  save
 };
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
