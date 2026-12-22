@@ -2,7 +2,7 @@ name: Browser smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [main, 3d-world-rebuild]
   workflow_dispatch:
 
 permissions:
