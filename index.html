@@ -139,7 +139,7 @@ const ActionFeedbackSystem=(()=>{
  function stopAuto(){autoTarget=null;autoClock=0}
  function cancel(reason='cancelled'){if(active){emit('ActionCancel',{actionId:active.id,target:active.target,settled:active.settled,reason});active=null}for(const a of queue)emit('ActionCancel',{actionId:a.id,target:a.target,settled:a.settled,reason});queue.length=0;stopAuto();tool.rotation.set(0,0,0);tool.position.set(.48,-.43,-.82);arm.rotation.set(0,0,0)}
  function snapshot(){return {...metrics,queued:queue.length,active:!!active,auto:!!autoTarget}}
- on('ActionStart',()=>{});return {enqueue,gesture,productionPulse,startAuto,stopAuto,cancel,update,snapshot,on};
+ return {enqueue,gesture,productionPulse,startAuto,stopAuto,cancel,update,snapshot,on};
 })();
 
 function getTarget(){ray.setFromCamera(center,camera);const hits=ray.intersectObjects(resources.map(o=>o.mesh).concat(machines.map(o=>o.mesh),portal),true);let obj=hits.find(h=>h.distance<5);if(!obj){target=null;$('target').textContent='';return}let root=obj.object;while(root.parent&&root.parent!==scene)root=root.parent;target=resources.find(o=>o.mesh===root)||machines.find(o=>o.mesh===root)||null;if(root===portal)target={type:'portal',name:'远古传送门'};const label=target?.name||(target?.kind==='solar'?'太阳能机':target?.kind==='drill'?'自动钻机':'');$('target').textContent=target?label+(target.hp?' · '+target.hp+'/'+target.max:' · 按 E 使用'):'看向目标'}
