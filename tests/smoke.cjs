@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
   const errors = [];
   try {
     const context = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
-    const page = await context.newPage();
+    const page = await context.newPage();\n    page.setDefaultTimeout(6000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('requestfailed', r => errors.push('request failed: ' + r.url()));
@@ -25,16 +25,16 @@ const assert = require('node:assert/strict');
         for (let h = 0; h < hits; h++) await page.locator('#touchMine').click();
       }
     }
-    await harvest('wood', 3, 3);
-    await harvest('stone', 3, 2);
-    await harvest('crystal', 4, 2);
+    await harvest('wood', 3, 3); console.log('PASS: wood harvesting');
+    await harvest('stone', 3, 2); console.log('PASS: stone harvesting');
+    await harvest('crystal', 4, 2); console.log('PASS: crystal harvesting');
     let state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert(state.wood >= 9 && state.stone >= 4 && state.crystal >= 6, 'harvesting should add the correct resources');
 
     await page.locator('#craftBtn').click();
     await page.locator('.recipe').nth(0).locator('button').click();
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
-    assert.equal(state.axe, 1, 'crafting should unlock the stone axe');
+    assert.equal(state.axe, 1, 'crafting should unlock the stone axe'); console.log('PASS: crafting');
     await harvest('wood', 3, 2);
     await harvest('stone', 3, 2);
     await page.locator('.recipe').nth(2).locator('button').click();
@@ -45,7 +45,7 @@ const assert = require('node:assert/strict');
     await page.locator('#touchPlace').click();
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert.equal(state.solar, 1, 'placing a solar machine should start passive production');
-    assert.equal(state.placed, 1, 'placed machine should be recorded in the world');
+    assert.equal(state.placed, 1, 'placed machine should be recorded in the world'); console.log('PASS: machine placement');
 
     await page.waitForTimeout(5200);
     const beforeReload = await page.evaluate(() => window.__wildfrontTest.snapshot());
