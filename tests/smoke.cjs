@@ -59,6 +59,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     assert.equal(state.axe, 1, 'crafting should unlock the stone axe'); console.log('PASS: crafting');
     await page.locator('#closePanel').click();
     await page.locator('#bottom [data-slot="1"]').click();
+    assert((await page.evaluate(() => window.__wildfrontTest.feedback())).toolActive, 'selected axe should render in the first-person rig');
     await harvest('wood', 2, 2);
     await page.screenshot({ path: 'artifacts/screenshots/04-axe-equipped.png', fullPage: true });
     await harvest('stone', 3, 2);
