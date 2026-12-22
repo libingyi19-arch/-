@@ -86,7 +86,7 @@ const ray=new THREE.Raycaster(),center=new THREE.Vector2(0,0);let target=null,he
 // Unified, event-driven action feedback. Gameplay rewards are committed only at the hit event;
 // visuals/audio are best-effort and never own or repeat the reward transaction.
 const ActionFeedbackSystem=(()=>{
- const listeners=new Map(),queue=[],falling=[],fractures=[];let active=null,serial=0,metrics={started:0,hits:0,rewards:0,completed:0,visualErrors:0,treeFalls:0,fractures:0,lootFlights:0};
+ const listeners=new Map(),queue=[],falling=[],fractures=[];let active=null,autoTarget=null,autoClock=0,serial=0,metrics={started:0,hits:0,rewards:0,completed:0,visualErrors:0,treeFalls:0,fractures:0,lootFlights:0};
  const emit=(name,payload)=>{for(const fn of listeners.get(name)||[])try{fn(payload)}catch(e){metrics.visualErrors++}};
  const on=(name,fn)=>{if(!listeners.has(name))listeners.set(name,[]);listeners.get(name).push(fn)};
  const tool=new THREE.Group();tool.position.set(.48,-.43,-.82);camera.add(tool);
@@ -116,8 +116,8 @@ const ActionFeedbackSystem=(()=>{
   if(o.hp<=0){state[o.type]+=o.amount;addXp(o.amount);state.removed.push({x:o.mesh.position.x,z:o.mesh.position.z});try{pickup(o);if(o.type==='wood'){falling.push({mesh:o.mesh,time:0,side:rand()<.5?-1:1});metrics.treeFalls++}else{fracture(o)}}catch(e){metrics.visualErrors++;scene.remove(o.mesh)}resources.splice(resources.indexOf(o),1);metrics.rewards++;emit('Reward',{actionId:action.id,type:o.type,amount:o.amount});toast('+'+o.amount+' '+({wood:'木材',stone:'石料',crystal:'晶体',ore:'紫晶'}[o.type]))}else toast('采集中 '+o.hp+'/'+o.max);
   ui();save();
  }
- function enqueue(o){if(!o||!resources.includes(o))return false;queue.push({id:++serial,target:o,phase:'prepare',time:0,settled:false});metrics.started++;emit('ActionStart',{actionId:serial,target:o});return true}
- function update(dt){if(!active&&queue.length){active=queue.shift();setTool();active.phase='prepare';active.time=0}
+ function enqueue(o){if(!o||!resources.includes(o)||queue.length>=6)return false;queue.push({id:++serial,target:o,phase:'prepare',time:0,settled:false});metrics.started++;emit('ActionStart',{actionId:serial,target:o});return true}
+ function update(dt){if(autoTarget){if(!resources.includes(autoTarget))stopAuto();else if(!active&&!queue.length){autoClock+=dt;if(autoClock>=.62){enqueue(autoTarget);autoClock=0}}}if(!active&&queue.length){active=queue.shift();setTool();active.phase='prepare';active.time=0}
   if(active){active.time+=dt;const a=active,t=a.time;try{if(t<.13){tool.rotation.set(-.18,-.12,-.85);tool.position.set(.48,-.43+t*.12,-.82)}else if(t<.28){a.phase='execute';tool.rotation.set(-.18,0,-.85+((t-.13)/.15)*1.8)}else if(!a.settled){a.phase='hit';commit(a)}else if(t<.55){a.phase='recover';tool.rotation.set(-.18,0,.95-(t-.28)*3.3)}else{a.phase='complete';tool.rotation.set(0,0,0);metrics.completed++;emit('ActionComplete',{actionId:a.id});active=null}}
   catch(e){metrics.visualErrors++;if(!a.settled){try{commit(a)}catch(_){}}active=null}}
   for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.time+=dt;const t=Math.min(1,f.time/.82);f.mesh.rotation.z=f.side*t*1.18;f.mesh.position.y=-.16*t;if(t>=1){scene.remove(f.mesh);falling.splice(i,1)}}
@@ -125,8 +125,11 @@ const ActionFeedbackSystem=(()=>{
   for(const p of particles){if(p.life<=0)continue;p.life-=dt;if(p.kind==='pickup'){const to=camera.position.clone().add(new THREE.Vector3(0,-.12,-.55));p.mesh.position.lerp(to,Math.min(1,dt*5));p.mesh.scale.multiplyScalar(.96)}else{p.velocity.y-=5*dt;p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.rotation.x+=dt*5;p.mesh.rotation.y+=dt*4}if(p.life<=0)p.mesh.visible=false}
   for(const o of resources){if(o.mesh.userData.feedbackUntil){const left=o.mesh.userData.feedbackUntil-performance.now();if(left>0){o.mesh.rotation.z=Math.sin(left*.08)*.055;o.mesh.position.y=Math.abs(Math.sin(left*.07))*.045}else{o.mesh.rotation.z=0;o.mesh.position.y=0;o.mesh.userData.feedbackUntil=0}}}
  }
- function snapshot(){return {...metrics,queued:queue.length,active:!!active}}
- on('ActionStart',()=>{});return {enqueue,update,snapshot,on};
+ function startAuto(o){if(!o||!resources.includes(o))return false;autoTarget=o;autoClock=.62;return true}
+ function stopAuto(){autoTarget=null;autoClock=0}
+ function cancel(reason='cancelled'){if(active){emit('ActionCancel',{actionId:active.id,target:active.target,settled:active.settled,reason});active=null}for(const a of queue)emit('ActionCancel',{actionId:a.id,target:a.target,settled:a.settled,reason});queue.length=0;stopAuto();tool.rotation.set(0,0,0);tool.position.set(.48,-.43,-.82)}
+ function snapshot(){return {...metrics,queued:queue.length,active:!!active,auto:!!autoTarget}}
+ on('ActionStart',()=>{});return {enqueue,startAuto,stopAuto,cancel,update,snapshot,on};
 })();
 
 function getTarget(){ray.setFromCamera(center,camera);const hits=ray.intersectObjects(resources.map(o=>o.mesh).concat(machines.map(o=>o.mesh),portal),true);let obj=hits.find(h=>h.distance<5);if(!obj){target=null;$('target').textContent='';return}let root=obj.object;while(root.parent&&root.parent!==scene)root=root.parent;target=resources.find(o=>o.mesh===root)||machines.find(o=>o.mesh===root)||null;if(root===portal)target={type:'portal',name:'远古传送门'};const label=target?.name||(target?.kind==='solar'?'太阳能机':target?.kind==='drill'?'自动钻机':'');$('target').textContent=target?label+(target.hp?' · '+target.hp+'/'+target.max:' · 按 E 使用'):'看向目标'}
@@ -155,7 +158,7 @@ let autosave=0,uiTimer=0,day=0;function animate(){requestAnimationFrame(animate)
 animate();ui();
 if(new URLSearchParams(location.search).get('test')==='1')window.__wildfrontTest={
  aimAt(type){const o=resources.find(r=>r.type===type);if(!o)return false;const bounds=new THREE.Box3().setFromObject(o.mesh),center=bounds.getCenter(new THREE.Vector3()),x=o.mesh.position.x,z=o.mesh.position.z;for(let i=0;i<96;i++){const a=i*Math.PI/48;camera.position.set(x+Math.cos(a)*3.2,1.7,z+Math.sin(a)*3.2);camera.rotation.order='YXZ';camera.lookAt(center);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);getTarget();if(target===o)return true}return false},
- feedback(){return ActionFeedbackSystem.snapshot()},
+ feedback(){return ActionFeedbackSystem.snapshot()},\n autoHarvest(type){const o=resources.find(r=>r.type===type);return ActionFeedbackSystem.startAuto(o)},\n stopAuto(){ActionFeedbackSystem.stopAuto()},\n cancelActions(){ActionFeedbackSystem.cancel('test')},
  snapshot(){return {wood:state.wood,stone:state.stone,crystal:state.crystal,ore:state.ore,energy:state.energy,axe:state.axe,pick:state.pick,solar:state.solar,drill:state.drill,kitSolar:state.kitSolar,kitDrill:state.kitDrill,level:state.level,resources:resources.length,placed:state.placed.length,removed:state.removed.length}},
  save
 };
