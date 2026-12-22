@@ -7,9 +7,12 @@
 
 `ActionFeedbackSystem` owns the presentation lifecycle and emits:
 - `ActionStart`
+- `ActionExecute`
 - `Hit`
-- `Reward`
+- `TargetFeedback`
+- `Reward` (harvest only)
 - `ActionComplete`
+- `ActionCancel`
 
 Gameplay remains authoritative. A resource is damaged and rewarded at most once per action, in the hit/commit stage. Visual effects and audio are best-effort consumers; their failure must not roll back or duplicate the reward. The action queue serializes rapid inputs and supports continuous repeated actions without overlapping the same first-person tool animation.
 
