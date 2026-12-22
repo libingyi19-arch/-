@@ -1,72 +1,65 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const parseAmount = text => {
-  const match = text.replaceAll(',', '').trim().match(/^([\d.]+)(K|M|B|T|Qa|Qi)?$/);
-  if (!match) return NaN;
-  const scale = { K: 1e3, M: 1e6, B: 1e9, T: 1e12, Qa: 1e15, Qi: 1e18 };
-  return Number(match[1]) * (scale[match[2]] || 1);
-};
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
   const errors = [];
   try {
-    const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
-    page.on('pageerror', error => errors.push(error.message));
-    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
-    await page.locator('#mine').click();
-    const firstEnergy = parseAmount(await page.locator('#energy').innerText());
-    assert(firstEnergy > 0, 'pulse collection should increase energy');
-    const gl = await page.locator('#space').evaluate(canvas => Boolean(canvas.getContext('webgl')));
-    assert(gl, 'WebGL context should initialize');
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('requestfailed', r => errors.push('request failed: ' + r.url()));
+    await page.goto('http://127.0.0.1:4173/?test=1', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(2500);
+    const ready = await page.evaluate(() => Boolean(window.__wildfrontTest && document.querySelector('#game canvas')));
+    assert(ready, '3D module did not initialize: ' + errors.join(' | ') + ' | title=' + await page.title());
+    assert.equal(await page.locator('#start').isVisible(), true, 'game should show the world-entry screen');
+    await page.locator('#startBtn').click();
+    const initial = await page.evaluate(() => window.__wildfrontTest.snapshot());
+    assert(initial.resources > 20, 'the world should contain harvestable objects');
 
-    const seeded = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    await seeded.addInitScript(() => {
-      if (!localStorage.getItem('nebula-forge-save')) localStorage.setItem('nebula-forge-save', JSON.stringify({
-        energy: 500, total: 10000, level: 1, prestige: 0,
-        buildings: [2, 1, 0, 0], last: Date.now(), tab: 'build'
-      }));
-    });
-    const mobile = await seeded.newPage();
-    mobile.on('pageerror', error => errors.push(error.message));
-    await mobile.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
-    const before = parseAmount(await mobile.locator('#energy').innerText());
-    await mobile.locator('.buy').first().click();
-    const after = Number((await mobile.locator('#energy').innerText()).replaceAll(',', ''));
-    assert(after < before, 'building purchase should spend energy');
-    await mobile.locator('[data-tab="research"]').click();
-    await mobile.locator('.buy').first().click();
-    assert.equal(await mobile.locator('#level').innerText(), '2', 'research should increase core level');
-    await mobile.waitForTimeout(5200);
-    await mobile.reload({ waitUntil: 'load' });
-    assert.equal(await mobile.locator('#level').innerText(), '2', 'save should persist core level');
-    assert.equal(await mobile.locator('#space').evaluate(c => c.width > 0 && c.height > 0), true, 'mobile canvas should have a drawable size');
-    assert.deepEqual(errors, [], 'browser should have no uncaught or console errors');
+    async function harvest(type, hits, nodes) {
+      for (let n = 0; n < nodes; n++) {
+        assert.equal(await page.evaluate(t => window.__wildfrontTest.aimAt(t), type), true, 'should find ' + type);
+        for (let h = 0; h < hits; h++) await page.locator('#touchMine').click();
+      }
+    }
+    await harvest('wood', 3, 3);
+    await harvest('stone', 3, 2);
+    await harvest('crystal', 4, 2);
+    let state = await page.evaluate(() => window.__wildfrontTest.snapshot());
+    assert(state.wood >= 9 && state.stone >= 4 && state.crystal >= 6, 'harvesting should add the correct resources');
 
-    const offlineContext = await browser.newContext();
-    await offlineContext.addInitScript(() => localStorage.setItem('nebula-forge-save', JSON.stringify({
-      energy: 0, total: 0, level: 1, prestige: 0,
-      buildings: [1, 0, 0, 0], last: Date.now() - 10 * 60 * 60 * 1000
-    })));
-    const offlinePage = await offlineContext.newPage();
-    await offlinePage.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
-    const offlineEnergy = parseAmount(await offlinePage.locator('#energy').innerText());
-    assert(offlineEnergy > 9000 && offlineEnergy < 11000, 'offline earnings should be capped at eight hours and half production');
-    await offlineContext.close();
+    await page.locator('#craftBtn').click();
+    await page.locator('.recipe').nth(0).locator('button').click();
+    state = await page.evaluate(() => window.__wildfrontTest.snapshot());
+    assert.equal(state.axe, 1, 'crafting should unlock the stone axe');
+    await harvest('wood', 3, 2);
+    await harvest('stone', 3, 2);
+    await page.locator('.recipe').nth(2).locator('button').click();
+    await page.locator('#closePanel').click();
+    state = await page.evaluate(() => window.__wildfrontTest.snapshot());
+    assert(state.wood >= 6 && state.stone >= 3, 'materials should remain after crafting');
+    assert.equal(await page.evaluate(() => window.__wildfrontTest.snapshot().solar), 0, 'equipping a solar unit should not count as a placed machine');
+    await page.locator('#touchPlace').click();
+    state = await page.evaluate(() => window.__wildfrontTest.snapshot());
+    assert.equal(state.solar, 1, 'placing a solar machine should start passive production');
+    assert.equal(state.placed, 1, 'placed machine should be recorded in the world');
 
-    const corruptContext = await browser.newContext();
-    await corruptContext.addInitScript(() => localStorage.setItem('nebula-forge-save', '{broken-json'));
-    const corruptPage = await corruptContext.newPage();
-    await corruptPage.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
-    assert.equal(await corruptPage.locator('#energy').innerText(), '0', 'corrupt save should recover to a fresh game');
-    await corruptContext.close();
-
-    await seeded.close();
+    await page.waitForTimeout(5200);
+    const beforeReload = await page.evaluate(() => window.__wildfrontTest.snapshot());
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.__wildfrontTest);
+    const afterReload = await page.evaluate(() => window.__wildfrontTest.snapshot());
+    assert.equal(afterReload.solar, 1, 'machine count should persist');
+    assert.equal(afterReload.placed, 1, 'machine should be rebuilt at its saved position');
+    assert(afterReload.resources < initial.resources, 'harvested world objects should stay removed after reload');
+    assert(afterReload.energy > 0, 'passive production should be saved and restored');
+    assert.deepEqual(errors, [], 'browser should have no uncaught errors or failed requests');
+    console.log('PASS: 3D world loads, first-person controls, resource harvesting, crafting, machine placement, passive production, world persistence, and reload');
     await context.close();
-    console.log('PASS: WebGL, pulse collection, building purchase, research, mobile layout, autosave/reload, no browser errors');
   } finally {
     await browser.close();
   }
-})().catch(error => { console.error(error); process.exit(1); });
+})().catch(e => { console.error(e); process.exit(1); });
