@@ -23,10 +23,12 @@ const parseAmount = text => {
     assert(gl, 'WebGL context should initialize');
 
     const seeded = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    await seeded.addInitScript(() => localStorage.setItem('nebula-forge-save', JSON.stringify({
-      energy: 500, total: 10000, level: 1, prestige: 0,
-      buildings: [2, 1, 0, 0], last: Date.now(), tab: 'build'
-    })));
+    await seeded.addInitScript(() => {
+      if (!localStorage.getItem('nebula-forge-save')) localStorage.setItem('nebula-forge-save', JSON.stringify({
+        energy: 500, total: 10000, level: 1, prestige: 0,
+        buildings: [2, 1, 0, 0], last: Date.now(), tab: 'build'
+      }));
+    });
     const mobile = await seeded.newPage();
     mobile.on('pageerror', error => errors.push(error.message));
     await mobile.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
