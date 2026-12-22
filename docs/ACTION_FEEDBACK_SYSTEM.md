@@ -25,6 +25,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 - Tree-specific falling motion and detachable rock/crystal fracture pieces with short physics arcs.
 - Cancellable queued actions and an automatic repeated-action controller API with bounded queue capacity; desktop and mobile controls expose hold-to-repeat harvesting.
 - Each queued action captures the selected tool at input time, so later hotbar changes cannot alter an in-flight action's animation or damage profile.
+- A timer-backed hit commit and completion fallback preserve reward settlement and release the queue even if animation updates stop; the browser suite explicitly simulates paused visual updates.
 - Action phase timing uses wall-clock elapsed time, so low render FPS cannot silently stretch action duration or hold queued actions indefinitely.
 - Construction placement and portal repair enter the same action queue and use world-positioned material/energy bursts; successful crafting and upgrades also trigger build/energy feedback.
 - UI controls have pressed/disabled visual states, and success/failure toasts use distinct visual states so unavailable actions are visibly acknowledged.
