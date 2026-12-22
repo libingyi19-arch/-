@@ -85,6 +85,8 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     console.log('PASS: automatic repeated action and cancellation');
 
     await page.waitForTimeout(5200);
+    const productionFeedback = await page.evaluate(() => window.__wildfrontTest.feedback());
+    assert(productionFeedback.productionPulses >= 1, 'operating machines should visibly emit production feedback');
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.__wildfrontTest);
     const afterReload = await page.evaluate(() => window.__wildfrontTest.snapshot());
