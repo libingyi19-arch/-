@@ -92,7 +92,7 @@ let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData
 let stars=[];for(let i=0;i<220;i++){let x=(Math.random()-.5)*8,y=(Math.random()-.5)*5,z=-Math.random()*4;stars.push(x,y,z,.4,.7,1)}
 let sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(stars),gl.STATIC_DRAW);
 let mloc=gl.getUniformLocation(prog,'m'),rot=0;
-function matrix(t){let c=Math.cos(t),s=Math.sin(t),f=1.55;return new Float32Array([c*.82,f*.0,-s*.82,0,-s*.3,.82,-c*.3,0,s*.5,.25,c*.5,0,0,0,-3.5,1])}
+function matrix(t){let c=Math.cos(t),s=Math.sin(t),f=1.55;return new Float32Array([c*.72,-s*.18,-s*.45,0,s*.18,.72,-c*.12,0,s*.45,c*.12,c*.72,0,0,0,0,1])}
 function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w*devicePixelRatio||canvas.height!==h*devicePixelRatio){canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);rot+=.006;gl.uniformMatrix4fv(mloc,false,matrix(rot));gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
 gl.bindBuffer(gl.ARRAY_BUFFER,sb);a=gl.getAttribLocation(prog,'p');gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,0);a=gl.getAttribLocation(prog,'c');gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.POINTS,0,stars.length/6);
 requestAnimationFrame(draw)}draw();canvas.onclick=()=>$('mine').click();
