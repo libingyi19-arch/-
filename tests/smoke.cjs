@@ -35,12 +35,14 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     await harvest('stone', 3, 2); console.log('PASS: stone harvesting');
     await harvest('crystal', 4, 2); console.log('PASS: crystal harvesting');
     let state = await page.evaluate(() => window.__wildfrontTest.snapshot());
-    const feedback = await page.evaluate(() => window.__wildfrontTest.feedback());\n    console.log('HARVEST RESULT', JSON.stringify(state), 'FEEDBACK', JSON.stringify(feedback));
-    await page.waitForTimeout(700);\n    await page.screenshot({ path: 'artifacts/screenshots/03-harvest-feedback.png', fullPage: true });
-    assert(state.wood >= 9 && state.stone >= 4 && state.crystal >= 6, 'harvesting should add the correct resources: ' + JSON.stringify(state));
     const feedback = await page.evaluate(() => window.__wildfrontTest.feedback());
+    console.log('HARVEST RESULT', JSON.stringify(state), 'FEEDBACK', JSON.stringify(feedback));
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: 'artifacts/screenshots/03-harvest-feedback.png', fullPage: true });
+    assert(state.wood >= 9 && state.stone >= 4 && state.crystal >= 6, 'harvesting should add the correct resources: ' + JSON.stringify(state));
     assert(feedback.started >= 8 && feedback.hits >= 8, 'harvesting should run through the action feedback lifecycle');
-    assert(feedback.rewards >= 7 && feedback.completed >= 8, 'harvesting should settle rewards once and complete action animations');\n    assert(feedback.treeFalls >= 3 && feedback.fractures >= 4 && feedback.lootFlights >= 7, 'harvest completion should produce resource-specific break and HUD flight feedback');
+    assert(feedback.rewards >= 7 && feedback.completed >= 8, 'harvesting should settle rewards once and complete action animations');
+    assert(feedback.treeFalls >= 3 && feedback.fractures >= 4 && feedback.lootFlights >= 7, 'harvest completion should produce resource-specific break and HUD flight feedback');
     console.log('PASS: event-driven action lifecycle, break feedback, HUD flight, reward settlement and animation completion');
 
     await page.locator('#craftBtn').click();
