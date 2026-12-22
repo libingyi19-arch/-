@@ -15,7 +15,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 
 ## Implemented in this prototype
 
-- First-person tool model with distinct axe/pick visibility and a timed prepare, swing, impact and recovery cycle.
+- First-person procedural forearm, glove, cuff and tool model with distinct axe/pick visibility and a timed prepare, swing, impact and recovery cycle.
 - Resource-specific impact sound and material-colored debris.
 - Target recoil, staged visible crack marks and impact response.
 - Resource pickup motes and a HUD counter flight animation that travels from the world impact position to the matching resource counter.
@@ -28,7 +28,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 
 ## Current limitations / next iterations
 
-- The first-person tool is a procedural prototype, not a final authored character rig or skeletal animation.
+- The first-person arm/tool is a procedural prototype, not a final authored character rig or skeletal animation.
 - Tree/rock break presentation is a procedural prototype; authored high-quality fracture meshes, debris pooling, spatialized audio and full hand/arm skeletal animation remain follow-up work.
 - Harvest action is the first integrated action type; construction, machine controls, pickup, portal repair and combat still need adapters to the same event contract.
 - Automated smoke tests validate lifecycle and reward behavior; visual acceptance still requires real browser screenshots and multi-angle review.
