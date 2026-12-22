@@ -24,7 +24,7 @@ const parseAmount = text => {
 
     const seeded = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await seeded.addInitScript(() => localStorage.setItem('nebula-forge-save', JSON.stringify({
-      energy: 10000, total: 10000, level: 1, prestige: 0,
+      energy: 500, total: 10000, level: 1, prestige: 0,
       buildings: [2, 1, 0, 0], last: Date.now(), tab: 'build'
     })));
     const mobile = await seeded.newPage();
