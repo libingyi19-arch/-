@@ -36,7 +36,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 (()=>{
-const $=id=>document.getElementById(id),mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700;
+const $=id=>document.getElementById(id),mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700||new URLSearchParams(location.search).get('test')==='1';
 if(mobile){$('touch').style.display='block';$('startHelp').textContent='手机：左侧摇杆移动，右侧空白区域滑动转向，右侧按钮采集、放置和交互。'}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8dc4c2);scene.fog=new THREE.Fog(0x8dc4c2,23,58);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.7,8);
