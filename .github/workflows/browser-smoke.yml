@@ -2,7 +2,7 @@ name: Browser smoke test
 
 on:
   push:
-    branches: [main, 3d-world-rebuild]
+    branches: [main, 3d-world-rebuild, art/high-end-stylized-foundation]
   pull_request:
     branches: [main]
   workflow_dispatch:
