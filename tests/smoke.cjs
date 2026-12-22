@@ -24,6 +24,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     await page.screenshot({ path: 'artifacts/screenshots/02-first-person-world.png', fullPage: true });
     const initial = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert(initial.resources > 20, 'the world should contain harvestable objects');
+    assert((await page.evaluate(() => window.__wildfrontTest.feedback())).rigVisible, 'first-person arm/tool rig should be attached and visible in the scene');
 
     async function harvest(type, hits, nodes) {
       for (let n = 0; n < nodes; n++) {
