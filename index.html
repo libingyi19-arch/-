@@ -100,6 +100,8 @@ const ActionFeedbackSystem=(()=>{
  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,.075,10),cuffMat);cuff.rotation.z=-.58;cuff.position.set(.075,.135,0);arm.add(cuff);
  const palm=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),gloveMat);palm.scale.set(1.05,.8,1.15);palm.position.set(.13,.21,-.015);arm.add(palm);
  for(let i=0;i<3;i++){const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.085,3,6),gloveMat);finger.position.set(.12+i*.025,.12,-.09+i*.075);finger.rotation.z=-.35;arm.add(finger)}
+ const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.03,.09,3,6),gloveMat);thumb.position.set(.015,.18,-.13);thumb.rotation.set(.35,0,.72);arm.add(thumb);
+ const knuckleMat=new THREE.MeshStandardMaterial({color:0x9b704b,roughness:.88});for(let i=0;i<3;i++){const knuckle=new THREE.Mesh(new THREE.SphereGeometry(.022,7,6),knuckleMat);knuckle.position.set(.12+i*.025,.16,-.09+i*.075);arm.add(knuckle)}
  const blade=new THREE.Mesh(new THREE.BoxGeometry(.38,.16,.12),ironMat);blade.position.x=.05;head.add(blade);
  const axeEdge=new THREE.Mesh(new THREE.BoxGeometry(.08,.25,.16),ironMat);axeEdge.position.x=.22;head.add(axeEdge);
  const pickTip=new THREE.Mesh(new THREE.ConeGeometry(.09,.25,6),ironMat);pickTip.rotation.z=-Math.PI/2;pickTip.position.x=.15;head.add(pickTip);
