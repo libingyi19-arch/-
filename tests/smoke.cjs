@@ -44,10 +44,12 @@ const assert = require('node:assert/strict');
     await page.locator('#closePanel').click();
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert(state.wood < 7 && state.stone < 8, 'crafting a solar unit should consume its materials');
-    assert.equal(await page.evaluate(() => window.__wildfrontTest.snapshot().solar), 0, 'equipping a solar unit should not count as a placed machine');
+    assert.equal(state.solar, 0, 'crafting a solar unit should not count as a placed machine');
+    assert.equal(state.kitSolar, 1, 'crafting should create one placeable solar machine kit');
     await page.locator('#touchPlace').evaluate(el => el.click());
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert.equal(state.solar, 1, 'placing a solar machine should start passive production');
+    assert.equal(state.kitSolar, 0, 'placing should consume the crafted machine kit');
     assert.equal(state.placed, 1, 'placed machine should be recorded in the world'); console.log('PASS: machine placement');
 
     await page.waitForTimeout(5200);
