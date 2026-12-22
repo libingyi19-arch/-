@@ -36,6 +36,25 @@ const assert = require('node:assert/strict');
     assert.equal(await mobile.locator('#level').innerText(), '2', 'save should persist core level');
     assert.equal(await mobile.locator('#space').evaluate(c => c.width > 0 && c.height > 0), true, 'mobile canvas should have a drawable size');
     assert.deepEqual(errors, [], 'browser should have no uncaught or console errors');
+
+    const offlineContext = await browser.newContext();
+    await offlineContext.addInitScript(() => localStorage.setItem('nebula-forge-save', JSON.stringify({
+      energy: 0, total: 0, level: 1, prestige: 0,
+      buildings: [1, 0, 0, 0], last: Date.now() - 10 * 60 * 60 * 1000
+    })));
+    const offlinePage = await offlineContext.newPage();
+    await offlinePage.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
+    const offlineEnergy = Number((await offlinePage.locator('#energy').innerText()).replaceAll(',', ''));
+    assert(offlineEnergy > 9000 && offlineEnergy < 11000, 'offline earnings should be capped at eight hours and half production');
+    await offlineContext.close();
+
+    const corruptContext = await browser.newContext();
+    await corruptContext.addInitScript(() => localStorage.setItem('nebula-forge-save', '{broken-json'));
+    const corruptPage = await corruptContext.newPage();
+    await corruptPage.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
+    assert.equal(await corruptPage.locator('#energy').innerText(), '0', 'corrupt save should recover to a fresh game');
+    await corruptContext.close();
+
     await seeded.close();
     await context.close();
     console.log('PASS: WebGL, pulse collection, building purchase, research, mobile layout, autosave/reload, no browser errors');
