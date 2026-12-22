@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('requestfailed', r => errors.push('request failed: ' + r.url()));
     await page.goto('http://127.0.0.1:4173/?test=1', { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => window.__wildfrontTest && document.querySelector('#game canvas'));
+    await page.waitForTimeout(2500);\n    const ready = await page.evaluate(() => Boolean(window.__wildfrontTest && document.querySelector('#game canvas')));\n    assert(ready, '3D module did not initialize: ' + errors.join(' | ') + ' | title=' + await page.title());
     assert.equal(await page.locator('#start').isVisible(), true, 'game should show the world-entry screen');
     await page.locator('#startBtn').click();
     const initial = await page.evaluate(() => window.__wildfrontTest.snapshot());
