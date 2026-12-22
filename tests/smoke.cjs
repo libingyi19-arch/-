@@ -28,7 +28,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     async function harvest(type, hits, nodes) {
       for (let n = 0; n < nodes; n++) {
         assert.equal(await page.evaluate(t => window.__wildfrontTest.aimAt(t), type), true, 'should find ' + type);
-        for (let h = 0; h < hits; h++) { await page.locator('#touchMine').evaluate(el => el.click()); await page.waitForTimeout(1000); }
+        for (let h = 0; h < hits; h++) { const before = await page.evaluate(() => window.__wildfrontTest.feedback().started); await page.locator('#touchMine').evaluate(el => el.click()); await page.waitForFunction(n => { const f = window.__wildfrontTest.feedback(); return f.started > n && !f.active && f.queued === 0; }, before, { timeout: 6000 }); }
       }
     }
     await harvest('wood', 3, 3); console.log('PASS: wood harvesting');
