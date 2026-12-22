@@ -2,6 +2,8 @@ name: Browser smoke test
 
 on:
   push:
+    branches: [main, 3d-world-rebuild]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
