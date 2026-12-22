@@ -177,7 +177,7 @@ let autosave=0,uiTimer=0,day=0;function animate(){requestAnimationFrame(animate)
 animate();ui();
 if(new URLSearchParams(location.search).get('test')==='1')window.__wildfrontTest={
  aimAt(type){const o=resources.find(r=>r.type===type);if(!o)return false;const bounds=new THREE.Box3().setFromObject(o.mesh),center=bounds.getCenter(new THREE.Vector3()),x=o.mesh.position.x,z=o.mesh.position.z;for(let i=0;i<96;i++){const a=i*Math.PI/48;camera.position.set(x+Math.cos(a)*3.2,1.7,z+Math.sin(a)*3.2);camera.rotation.order='YXZ';camera.lookAt(center);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);getTarget();if(target===o)return true}return false},
- aimAtMachine(){const o=machines[0];if(!o)return false;const center=o.mesh.position.clone().add(new THREE.Vector3(0,1,0));camera.position.set(o.mesh.position.x+3.2,1.7,o.mesh.position.z);camera.rotation.order='YXZ';camera.lookAt(center);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);getTarget();return target===o},
+ aimAtMachine(){const o=machines[0];if(!o)return false;const center=o.mesh.position.clone().add(new THREE.Vector3(0,1,0));for(let i=0;i<96;i++){const a=i*Math.PI/48;camera.position.set(o.mesh.position.x+Math.cos(a)*3.2,1.7,o.mesh.position.z+Math.sin(a)*3.2);camera.rotation.order='YXZ';camera.lookAt(center);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);getTarget();if(target===o)return true}return false},
  feedback(){return ActionFeedbackSystem.snapshot()},
  autoHarvest(type){const o=resources.find(r=>r.type===type);return ActionFeedbackSystem.startAuto(o)},
  stopAuto(){ActionFeedbackSystem.stopAuto()},
