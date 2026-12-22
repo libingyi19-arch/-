@@ -60,11 +60,23 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     assert(state.wood < 7 && state.stone < 8, 'crafting a solar unit should consume its materials');
     assert.equal(state.solar, 0, 'crafting a solar unit should not count as a placed machine');
     assert.equal(state.kitSolar, 1, 'crafting should create one placeable solar machine kit');
+    const beforeBuild = await page.evaluate(() => window.__wildfrontTest.feedback().started);
     await page.locator('#touchPlace').evaluate(el => el.click());
+    await page.waitForFunction(n => { const f = window.__wildfrontTest.feedback(); return f.started > n && !f.active && f.queued === 0; }, beforeBuild, { timeout: 6000 });
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert.equal(state.solar, 1, 'placing a solar machine should start passive production');
     assert.equal(state.kitSolar, 0, 'placing should consume the crafted machine kit');
-    assert.equal(state.placed, 1, 'placed machine should be recorded in the world'); console.log('PASS: machine placement');
+    assert.equal(state.placed, 1, 'placed machine should be recorded in the world'); console.log('PASS: machine placement and shared build feedback');
+
+    const beforeAutoHits = await page.evaluate(() => window.__wildfrontTest.feedback().hits);
+    assert.equal(await page.evaluate(() => window.__wildfrontTest.autoHarvest('wood')), true, 'auto harvesting should start on a valid resource');
+    await page.waitForFunction(n => { const f = window.__wildfrontTest.feedback(); return f.hits > n && !f.active && f.queued === 0; }, beforeAutoHits, { timeout: 8000 });
+    await page.evaluate(() => window.__wildfrontTest.stopAuto());
+    const beforeCancelHits = await page.evaluate(() => window.__wildfrontTest.feedback().hits);
+    await page.evaluate(() => { window.__wildfrontTest.autoHarvest('wood'); window.__wildfrontTest.cancelActions(); });
+    await page.waitForTimeout(650);
+    assert.equal((await page.evaluate(() => window.__wildfrontTest.feedback())).hits, beforeCancelHits, 'cancelled automatic action must not apply a hit');
+    console.log('PASS: automatic repeated action and cancellation');
 
     await page.waitForTimeout(5200);
     await page.reload({ waitUntil: 'networkidle' });
