@@ -17,6 +17,7 @@
 | VFX-HARVEST-001 | Material-specific impact debris and pickup motes | B | Procedural prototype | Wood/stone/crystal/ore differentiation, pooling and mobile frame-time |
 | VFX-FRACTURE-001 | Tree fall and rock/crystal fracture | A | Procedural prototype | Break silhouette, fragment motion, multi-angle and performance review |
 | VFX-HUD-001 | World-to-resource HUD reward flight | B | Procedural prototype | Screen-space tracking, UI scaling and motion accessibility |
+| VFX-LEVELUP-001 | Workshop level-up energy burst and ring | B | Procedural prototype | Multi-angle visibility, contrast and reduced-motion review |
 
 ## Status definitions
 - Planned: design not yet implemented.
