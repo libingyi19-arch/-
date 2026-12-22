@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星核工厂 · 3D 增量宇宙</title>
+<title>星核工厂 · 3D 增量宇宙</title><meta name="description" content="建造深空采集网络，升级星核，开启星门跃迁。"><meta name="theme-color" content="#070b18"><link rel="icon" href="data:,">
 <style>
 :root{color-scheme:dark;--bg:#070b18;--panel:#101a30;--line:#243656;--cyan:#61e7ff;--gold:#ffc76a;--muted:#8da5c8}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 15%,#182b50 0,#090f20 48%,#050812 100%);color:#edf5ff;font:14px/1.5 system-ui,"Microsoft Yahei",sans-serif;min-height:100vh}
@@ -84,8 +84,9 @@ function shader(t,s){let x=gl.createShader(t);gl.shaderSource(x,s);gl.compileSha
 let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
 let verts=[],cols=[],indices=[];
 function vertex(x,y,z,r,g,b){verts.push(x,y,z);cols.push(r,g,b)}
-function sphere(rad,lat,lon,rgb){let start=verts.length/3;for(let y=0;y<=lat;y++){let a=y*Math.PI/lat;for(let x=0;x<=lon;x++){let b=x*2*Math.PI/lon;let k=Math.sin(a);vertex(rad*k*Math.cos(b),rad*Math.cos(a),rad*k*Math.sin(b),...rgb)}}for(let y=0;y<lat;y++)for(let x=0;x<lon;x++){let q=start+y*(lon+1)+x;indices.push(q,q+lon+1,q+1,q+1,q+lon+1,q+lon+2)}}
+function sphere(rad,lat,lon,rgb){let start=verts.length/3;for(let y=0;y<=lat;y++){let a=y*Math.PI/lat;for(let x=0;x<=lon;x++){let b=x*2*Math.PI/lon,k=Math.sin(a),nx=k*Math.cos(b),ny=Math.cos(a),nz=k*Math.sin(b),light=Math.max(0,nx*(-.45)+ny*.35+nz*.82),shade=.18+light*.95;vertex(rad*nx,rad*ny,rad*nz,rgb[0]*shade,rgb[1]*shade,rgb[2]*shade)}}for(let y=0;y<lat;y++)for(let x=0;x<lon;x++){let q=start+y*(lon+1)+x;indices.push(q,q+lon+1,q+1,q+1,q+lon+1,q+lon+2)}}
 sphere(1,28,36,[.16,.72,.95]);
+const orbitStart=verts.length/3;for(let i=0;i<128;i++){let t=i*Math.PI*2/128;vertex(1.42*Math.cos(t),.24*Math.sin(t),1.42*Math.sin(t),.12,.68,.95)}
 let pos=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let a=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);
 let color=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,color);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cols),gl.STATIC_DRAW);a=gl.getAttribLocation(prog,'c');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);
 let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
@@ -93,7 +94,7 @@ let stars=[];for(let i=0;i<220;i++){let x=(Math.random()-.5)*8,y=(Math.random()-
 let sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(stars),gl.STATIC_DRAW);
 let mloc=gl.getUniformLocation(prog,'m'),rot=0;
 function matrix(t){let c=Math.cos(t),s=Math.sin(t),f=1.55;return new Float32Array([c*.72,-s*.18,-s*.45,0,s*.18,.72,-c*.12,0,s*.45,c*.12,c*.72,0,0,0,0,1])}
-function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w*devicePixelRatio||canvas.height!==h*devicePixelRatio){canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);rot+=.006;gl.uniformMatrix4fv(mloc,false,matrix(rot));gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w*devicePixelRatio||canvas.height!==h*devicePixelRatio){canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);rot+=.006;gl.uniformMatrix4fv(mloc,false,matrix(rot));gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);gl.drawArrays(gl.LINE_LOOP,orbitStart,128);
 gl.bindBuffer(gl.ARRAY_BUFFER,sb);a=gl.getAttribLocation(prog,'p');gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,0);a=gl.getAttribLocation(prog,'c');gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.POINTS,0,stars.length/6);
 requestAnimationFrame(draw)}draw();canvas.onclick=()=>$('mine').click();
 }else{canvas.parentElement.style.background='radial-gradient(circle,#1b789b,#081226)'}
