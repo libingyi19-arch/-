@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星核工厂 · 3D 增量宇宙</title>
+<style>
+:root{color-scheme:dark;--bg:#070b18;--panel:#101a30;--line:#243656;--cyan:#61e7ff;--gold:#ffc76a;--muted:#8da5c8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 15%,#182b50 0,#090f20 48%,#050812 100%);color:#edf5ff;font:14px/1.5 system-ui,"Microsoft Yahei",sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid #20304b;background:#080e1bd9;position:sticky;top:0;z-index:4;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:2px;font-size:18px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:11px}
+main{max-width:1240px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr);gap:16px}
+.panel{background:linear-gradient(145deg,#14213bdf,#0b1428ed);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 36px #0005;overflow:hidden}
+.scene{height:490px;position:relative;background:radial-gradient(ellipse at 50% 52%,#1c3a5d 0,#0a1429 48%,#050916 100%);overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+.hud{position:absolute;inset:16px 18px auto;display:flex;justify-content:space-between;pointer-events:none}.pill{background:#081426c9;border:1px solid #365174;border-radius:99px;padding:7px 12px;color:#c5d9f7;font-size:12px}
+.core-action{position:absolute;inset:auto 0 20px;text-align:center;pointer-events:none}.core-action button{pointer-events:auto;border:1px solid #9af3ff;background:linear-gradient(135deg,#1b789b,#154b83);color:white;padding:12px 28px;border-radius:999px;font-weight:800;letter-spacing:1px;font-size:15px;box-shadow:0 0 26px #37dfff55;cursor:pointer}.core-action button:active{transform:scale(.96)}.hint{color:#9cb8da;font-size:11px;margin-top:7px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}.stat{background:#0a1427;border:1px solid #203452;border-radius:10px;padding:10px}.stat b{display:block;font-size:19px;color:#fff;font-variant-numeric:tabular-nums}.stat small{color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px 8px}.section-head h2{font-size:15px;margin:0;letter-spacing:1px}.section-head span{color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:6px;padding:0 12px 10px}.tab{flex:1;border:1px solid var(--line);background:#0b1427;color:#9bb2d2;padding:8px;border-radius:8px;cursor:pointer}.tab.active{background:#173858;color:#8df0ff;border-color:#3d8eae}
+.upgrades{padding:0 12px 14px;display:grid;gap:8px;max-height:550px;overflow:auto}.upgrade{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:11px;background:#0a1427;border:1px solid #213655;border-radius:11px}.upgrade h3{font-size:13px;margin:0 0 3px}.upgrade p{font-size:11px;color:var(--muted);margin:0}.upgrade .cost{color:var(--gold);font-size:12px;margin-top:4px}.buy{background:#173c5b;border:1px solid #397a9b;color:#c7f6ff;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;min-width:78px}.buy:disabled{opacity:.35;cursor:not-allowed}
+.bottom{padding:12px 16px;color:#8299bb;font-size:11px;border-top:1px solid #1e304c;display:flex;justify-content:space-between;gap:12px}.wide{grid-column:1/-1}.progress{height:5px;background:#14233a;border-radius:8px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#39a8e8,#8ef6ff);width:0%}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#122944;border:1px solid #4b8db2;padding:10px 18px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;z-index:9}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:780px){main{grid-template-columns:1fr;padding:10px}.scene{height:390px}header{padding:12px}.wide{grid-column:auto}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">✦ <span>星核</span>工厂</div><div class="sub">NEBULA FORGE · 深空自动化计划</div></div><div class="pill" id="rank">Ⅰ 初始工程师</div></header>
+<main>
+<section class="panel">
+<div class="scene"><canvas id="space"></canvas><div class="hud"><div class="pill" id="stage">未知星域 · 01</div><div class="pill" id="rate">+0 / 秒</div></div><div class="core-action"><button id="mine">✧ 脉冲采集</button><div class="hint">点击星核获取能量 · 也可以直接点击核心</div></div></div>
+<div class="stats">
+<div class="stat"><small>星尘能量</small><b id="energy">0</b><small>可用资源</small></div>
+<div class="stat"><small>总产能</small><b id="persec">0/s</b><small>自动采集</small></div>
+<div class="stat"><small>星核等级</small><b id="level">1</b><small id="mult">采集倍率 ×1</small></div>
+</div>
+<div class="bottom"><span id="lifetime">累计采集：0</span><span id="save">自动保存已开启</span></div>
+</section>
+<section class="panel">
+<div class="section-head"><h2>工程控制台</h2><span>扩张你的自动化网络</span></div>
+<div class="tabs"><button class="tab active" data-tab="build">设施建造</button><button class="tab" data-tab="research">核心升级</button><button class="tab" data-tab="prestige">星门跃迁</button></div>
+<div class="upgrades" id="items"></div>
+<div class="bottom"><span>每 10 秒自动结算</span><span>离线收益上限：8 小时</span></div>
+</section>
+<section class="panel wide">
+<div class="section-head"><h2>星域进度</h2><span id="progressText">距离下一星域 0%</span></div>
+<div style="padding:0 16px 15px"><div class="progress"><i id="progressBar"></i></div><div class="sub" style="margin-top:8px">积累星尘，解锁更高阶的采集技术。跃迁会重置设施与能量，但永久提升全局产能。</div></div>
+</section>
+</main><div id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),fmt=n=>{if(n<1000)return Math.floor(n).toLocaleString('en-US');const u=['K','M','B','T','Qa','Qi'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toFixed(n<10?2:1)+u[i]};
+const data={energy:0,total:0,level:1,prestige:0,buildings:[0,0,0,0],last:Date.now(),tab:'build'};
+const defs=[
+{name:'微型采矿无人机',desc:'每秒自动采集少量星尘。',base:15,growth:1.17,rate:0.7,icon:'◈'},
+{name:'轨道精炼站',desc:'将星际碎片转化为稳定能源。',base:120,growth:1.19,rate:5,icon:'⬡'},
+{name:'量子采集阵列',desc:'跨越空间裂隙提取高密度能量。',base:1200,growth:1.21,rate:32,icon:'⌘'},
+{name:'戴森微型环',desc:'围绕恒星构建的巨型能量网络。',base:14000,growth:1.23,rate:190,icon:'◎'}
+];
+const cost=(d,i)=>Math.floor(d.base*Math.pow(d.growth,data.buildings[i]));
+const mult=()=>data.level*(1+data.prestige*.25);
+const rate=()=>data.buildings.reduce((s,n,i)=>s+n*defs[i].rate,0)*mult();
+const clickPower=()=>Math.max(1,data.level*2+rate()*.08)*(1+data.prestige*.25);
+function gain(n){data.energy+=n;data.total+=n}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
+function render(){
+$('energy').textContent=fmt(data.energy);$('persec').textContent=fmt(rate())+'/s';$('rate').textContent='+'+fmt(rate())+' / 秒';$('level').textContent=data.level;$('mult').textContent='采集倍率 ×'+mult().toFixed(2);$('lifetime').textContent='累计采集：'+fmt(data.total);$('rank').textContent=['Ⅰ 初始工程师','Ⅱ 星尘技师','Ⅲ 轨道总监','Ⅳ 恒星建筑师','Ⅴ 星系开拓者'][Math.min(4,data.prestige)];$('stage').textContent='未知星域 · '+String(1+data.prestige).padStart(2,'0');
+const p=Math.min(100,data.total/Math.max(1000,5000*Math.pow(2,data.prestige))*100);$('progressBar').style.width=p+'%';$('progressText').textContent='星域共鸣 '+p.toFixed(1)+'%';
+const host=$('items');host.innerHTML='';
+if(data.tab==='build'){defs.forEach((d,i)=>{let c=cost(d,i),el=document.createElement('div');el.className='upgrade';el.innerHTML='<div><h3>'+d.icon+' '+d.name+' <span style="color:#82a5c9">×'+data.buildings[i]+'</span></h3><p>'+d.desc+' 当前贡献：'+fmt(data.buildings[i]*d.rate*mult())+'/s</p><div class="cost">◈ '+fmt(c)+' 星尘</div></div><button class="buy" '+(data.energy<c?'disabled':'')+'>建造</button>';el.querySelector('button').onclick=()=>{if(data.energy>=c){data.energy-=c;data.buildings[i]++;render()}};host.append(el)})}
+else if(data.tab==='research'){let c=Math.floor(80*Math.pow(2.05,data.level-1));let el=document.createElement('div');el.className='upgrade';el.innerHTML='<div><h3>✧ 星核共振 · 等级 '+data.level+'</h3><p>提升点击采集与全部设施产能。每次升级提升 1 级。</p><div class="cost">◈ '+fmt(c)+' 星尘</div></div><button class="buy" '+(data.energy<c?'disabled':'')+'>升级</button>';el.querySelector('button').onclick=()=>{if(data.energy>=c){data.energy-=c;data.level++;toast('星核共振提升至 '+data.level+' 级');render()}};host.append(el);
+let tip=document.createElement('div');tip.className='upgrade';tip.innerHTML='<div><h3>当前共振效果</h3><p>点击基础值随等级成长；所有设施产能同步提升。</p></div><b style="color:#69eaff">×'+mult().toFixed(2)+'</b>';host.append(tip)}
+else{let req=25000*Math.pow(4,data.prestige);let el=document.createElement('div');el.className='upgrade';el.innerHTML='<div><h3>✦ 启动星门跃迁</h3><p>重置星尘、设施与核心等级。永久获得 25% 全局产能加成，并开启新的星域。</p><div class="cost">累计采集需求：'+fmt(req)+' / '+fmt(data.total)+'</div></div><button class="buy" '+(data.total<req?'disabled':'')+'>跃迁</button>';el.querySelector('button').onclick=()=>{if(data.total>=req){data.prestige++;data.energy=0;data.level=1;data.buildings=[0,0,0,0];toast('星门开启！永久产能提升');render()}};host.append(el);let tip=document.createElement('div');tip.className='upgrade';tip.innerHTML='<div><h3>永久跃迁核心</h3><p>已完成 '+data.prestige+' 次跃迁。每次跃迁使全局产能提升 25%。</p></div><b style="color:#ffc76a">+'+(data.prestige*25)+'%</b>';host.append(tip)}
+}
+$('mine').onclick=()=>{gain(clickPower());render()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{data.tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()});
+function save(){data.last=Date.now();localStorage.setItem('nebula-forge-save',JSON.stringify(data));$('save').textContent='已保存 · '+new Date().toLocaleTimeString()}
+function load(){try{let s=JSON.parse(localStorage.getItem('nebula-forge-save'));if(s){Object.assign(data,s);data.tab='build';let away=Math.min(28800,Math.max(0,(Date.now()-(s.last||Date.now()))/1000));let earned=away*rate()*.5;if(earned>0){gain(earned);toast('欢迎回来！离线获得 '+fmt(earned)+' 星尘')}}}catch(e){}}
+load();render();setInterval(()=>{gain(rate());render()},1000);setInterval(save,5000);window.addEventListener('beforeunload',save);
+const canvas=$('space'),gl=canvas.getContext('webgl',{alpha:true,antialias:true});
+if(gl){
+const vs='attribute vec3 p;attribute vec3 c;uniform mat4 m;varying vec3 col;void main(){gl_Position=m*vec4(p,1.);gl_PointSize=3.;col=c;}';
+const fs='precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}';
+function shader(t,s){let x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
+let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+let verts=[],cols=[],indices=[];
+function vertex(x,y,z,r,g,b){verts.push(x,y,z);cols.push(r,g,b)}
+function sphere(rad,lat,lon,rgb){let start=verts.length/3;for(let y=0;y<=lat;y++){let a=y*Math.PI/lat;for(let x=0;x<=lon;x++){let b=x*2*Math.PI/lon;let k=Math.sin(a);vertex(rad*k*Math.cos(b),rad*Math.cos(a),rad*k*Math.sin(b),...rgb)}}for(let y=0;y<lat;y++)for(let x=0;x<lon;x++){let q=start+y*(lon+1)+x;indices.push(q,q+lon+1,q+1,q+1,q+lon+1,q+lon+2)}}
+sphere(1,28,36,[.16,.72,.95]);
+let pos=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let a=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);
+let color=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,color);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cols),gl.STATIC_DRAW);a=gl.getAttribLocation(prog,'c');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);
+let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+let stars=[];for(let i=0;i<220;i++){let x=(Math.random()-.5)*8,y=(Math.random()-.5)*5,z=-Math.random()*4;stars.push(x,y,z,.4,.7,1)}
+let sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(stars),gl.STATIC_DRAW);
+let mloc=gl.getUniformLocation(prog,'m'),rot=0;
+function matrix(t){let c=Math.cos(t),s=Math.sin(t),f=1.55;return new Float32Array([c*.82,f*.0,-s*.82,0,-s*.3,.82,-c*.3,0,s*.5,.25,c*.5,0,0,0,-3.5,1])}
+function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w*devicePixelRatio||canvas.height!==h*devicePixelRatio){canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);rot+=.006;gl.uniformMatrix4fv(mloc,false,matrix(rot));gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+gl.bindBuffer(gl.ARRAY_BUFFER,sb);a=gl.getAttribLocation(prog,'p');gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,0);a=gl.getAttribLocation(prog,'c');gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.POINTS,0,stars.length/6);
+requestAnimationFrame(draw)}draw();canvas.onclick=()=>$('mine').click();
+}else{canvas.parentElement.style.background='radial-gradient(circle,#1b789b,#081226)'}
+})();
+</script></body></html>
