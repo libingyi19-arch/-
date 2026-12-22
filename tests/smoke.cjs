@@ -85,6 +85,15 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     assert.equal((await page.evaluate(() => window.__wildfrontTest.feedback())).hits, beforeCancelHits, 'cancelled automatic action must not apply a hit');
     console.log('PASS: automatic repeated action and cancellation');
 
+    assert.equal(await page.evaluate(() => window.__wildfrontTest.aimAt('wood')), true, 'hold-to-repeat test should aim at a tree');
+    const beforeHoldHits = await page.evaluate(() => window.__wildfrontTest.feedback().hits);
+    await page.locator('#touchMine').hover();
+    await page.mouse.down();
+    await page.waitForTimeout(1500);
+    await page.mouse.up();
+    await page.waitForFunction(n => { const f = window.__wildfrontTest.feedback(); return f.hits > n && !f.auto && !f.active && f.queued === 0; }, beforeHoldHits, { timeout: 8000 });
+    console.log('PASS: player-facing hold-to-repeat control');
+
     await page.waitForTimeout(5200);
     const productionFeedback = await page.evaluate(() => window.__wildfrontTest.feedback());
     assert(productionFeedback.productionPulses >= 1, 'operating machines should visibly emit production feedback');
