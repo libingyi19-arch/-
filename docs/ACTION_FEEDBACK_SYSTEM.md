@@ -23,7 +23,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 - Target recoil, staged visible crack marks and impact response.
 - Resource pickup motes and a HUD counter flight animation that travels from the world impact position to the matching resource counter.
 - Tree-specific falling motion and detachable rock/crystal fracture pieces with short physics arcs.
-- Cancellable queued actions and an automatic repeated-action controller API with bounded queue capacity.
+- Cancellable queued actions and an automatic repeated-action controller API with bounded queue capacity; desktop and mobile controls expose hold-to-repeat harvesting.
 - Each queued action captures the selected tool at input time, so later hotbar changes cannot alter an in-flight action's animation or damage profile.
 - Action phase timing uses wall-clock elapsed time, so low render FPS cannot silently stretch action duration or hold queued actions indefinitely.
 - Construction placement and portal repair enter the same action queue and use world-positioned material/energy bursts; successful crafting and upgrades also trigger build/energy feedback.
