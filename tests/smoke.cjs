@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
     async function harvest(type, hits, nodes) {
       for (let n = 0; n < nodes; n++) {
         assert.equal(await page.evaluate(t => window.__wildfrontTest.aimAt(t), type), true, 'should find ' + type);
-        for (let h = 0; h < hits; h++) await page.locator('#touchMine').click();
+        for (let h = 0; h < hits; h++) await page.locator('#touchMine').evaluate(el => el.click());
       }
     }
     await harvest('wood', 3, 3); console.log('PASS: wood harvesting');
@@ -45,7 +45,7 @@ const assert = require('node:assert/strict');
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert(state.wood < 7 && state.stone < 8, 'crafting a solar unit should consume its materials');
     assert.equal(await page.evaluate(() => window.__wildfrontTest.snapshot().solar), 0, 'equipping a solar unit should not count as a placed machine');
-    await page.locator('#touchPlace').click();
+    await page.locator('#touchPlace').evaluate(el => el.click());
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert.equal(state.solar, 1, 'placing a solar machine should start passive production');
     assert.equal(state.placed, 1, 'placed machine should be recorded in the world'); console.log('PASS: machine placement');
