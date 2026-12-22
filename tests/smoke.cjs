@@ -54,6 +54,16 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     assert.equal(feedback.visualErrors, 0, 'visual feedback should not throw runtime errors');
     console.log('PASS: event-driven action lifecycle, break feedback, HUD flight, reward settlement and animation completion');
 
+    const fallbackBefore = await page.evaluate(() => window.__wildfrontTest.feedback());
+    assert.equal(await page.evaluate(() => { window.__wildfrontTest.pauseVisuals(true); return window.__wildfrontTest.queueAction('wood', true); }), true, 'fallback test should queue a valid harvest action');
+    await page.waitForTimeout(850);
+    const fallbackAfter = await page.evaluate(() => window.__wildfrontTest.feedback());
+    assert.equal(fallbackAfter.hits, fallbackBefore.hits + 1, 'hit settlement must run even while action animation updates are paused');
+    assert.equal(fallbackAfter.rewards, fallbackBefore.rewards + 1, 'reward must not be lost when visual animation updates fail');
+    assert(!fallbackAfter.active && fallbackAfter.queued === 0, 'fallback completion must release the action queue');
+    await page.evaluate(() => window.__wildfrontTest.pauseVisuals(false));
+    console.log('PASS: reward settlement and queue recovery when visual animation updates are unavailable');
+
     await page.locator('#craftBtn').click();
     await page.locator('.recipe').nth(0).locator('button').click();
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
