@@ -16,3 +16,16 @@
 - 原生 WebGL 3D 场景，无外部库。
 - 响应式界面，支持桌面与移动浏览器。
 - 存档保存在浏览器 localStorage。
+
+## 自动化浏览器验证
+
+仓库配置了 GitHub Actions：每次向 `main` 推送或手动触发时，使用 Chromium 实际打开游戏页面，检查 WebGL 初始化、点击采集、设施购买、核心升级、移动端画布和自动存档回读，并将浏览器异常作为失败处理。
+
+本地运行测试需要 Node.js、npm 与 Playwright Chromium：
+
+```bash
+npm install
+npx playwright install chromium
+python3 -m http.server 4173
+npm run test:smoke
+```
