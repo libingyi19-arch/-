@@ -53,11 +53,9 @@ const assert = require('node:assert/strict');
     assert.equal(state.placed, 1, 'placed machine should be recorded in the world'); console.log('PASS: machine placement');
 
     await page.waitForTimeout(5200);
-    const beforeReload = await page.evaluate(() => window.__wildfrontTest.snapshot());
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.__wildfrontTest);
     const afterReload = await page.evaluate(() => window.__wildfrontTest.snapshot());
-    console.log('SAVE DEBUG', JSON.stringify({beforeReload, afterReload}));
     assert.equal(afterReload.solar, 1, 'machine count should persist');
     assert.equal(afterReload.placed, 1, 'machine should be rebuilt at its saved position');
     assert(afterReload.resources < initial.resources, 'harvested world objects should stay removed after reload');
