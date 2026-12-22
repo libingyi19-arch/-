@@ -29,7 +29,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 - Construction placement and portal repair enter the same action queue and use world-positioned material/energy bursts; successful crafting and upgrades also trigger build/energy feedback.
 - UI controls have pressed/disabled visual states, and success/failure toasts use distinct visual states so unavailable actions are visibly acknowledged.
 - Workshop level-ups trigger a world-space energy burst and expanding 3D ring.
-- Operating solar and drill machines emit periodic energy motes that travel to the energy HUD counter; this is visual-only and does not change the production calculation.
+- Operating solar and drill machines emit periodic energy motes that travel to the energy HUD counter; interacting with a targeted machine also triggers a world-positioned operation gesture. These are visual-only and do not change the production calculation.
 - Runtime counters for tree falls, fracture pieces, HUD flights and visual errors.
 - Event counters exposed to browser smoke tests.
 - Visual/audio exceptions are isolated from the resource transaction.
@@ -38,7 +38,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 
 - The first-person arm/tool is a procedural prototype, not a final authored character rig or skeletal animation.
 - Tree/rock break presentation is a procedural prototype; authored high-quality fracture meshes, debris pooling, spatialized audio and full hand/arm skeletal animation remain follow-up work.
-- Harvesting, construction placement and portal repair now use the shared action contract; machine controls, standalone pickup and combat still need adapters. Machine production has a separate visual output pulse, while its resource accounting remains in the production simulation.
+- Harvesting, construction placement, portal repair, crafting, upgrades and machine interaction now use the shared action contract; standalone pickup and combat still need adapters. Machine production has a separate visual output pulse, while its resource accounting remains in the production simulation.
 - Automated smoke tests validate lifecycle and reward behavior; visual acceptance still requires real browser screenshots and multi-angle review.
 
 ## Acceptance gates
