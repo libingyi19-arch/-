@@ -64,6 +64,17 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     await page.evaluate(() => window.__wildfrontTest.pauseVisuals(false));
     console.log('PASS: reward settlement and queue recovery when visual animation updates are unavailable');
 
+    const cancelBefore = await page.evaluate(() => window.__wildfrontTest.feedback());
+    await page.evaluate(() => { window.__wildfrontTest.pauseVisuals(true); window.__wildfrontTest.queueAction('wood'); });
+    await page.waitForFunction(() => window.__wildfrontTest.feedback().active, null, { timeout: 2000 });
+    await page.evaluate(() => { window.__wildfrontTest.cancelActions(); window.__wildfrontTest.pauseVisuals(false); });
+    await page.waitForTimeout(350);
+    const cancelAfter = await page.evaluate(() => window.__wildfrontTest.feedback());
+    assert.equal(cancelAfter.hits, cancelBefore.hits, 'cancelling an active pre-hit action must prevent damage');
+    assert.equal(cancelAfter.rewards, cancelBefore.rewards, 'cancelling an active pre-hit action must not grant a reward');
+    assert(!cancelAfter.active && cancelAfter.queued === 0, 'cancelling an active action must clear timers and queue state');
+    console.log('PASS: active action cancellation before hit');
+
     await page.locator('#craftBtn').click();
     await page.locator('.recipe').nth(0).locator('button').click();
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
