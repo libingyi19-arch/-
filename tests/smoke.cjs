@@ -28,7 +28,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     async function harvest(type, hits, nodes) {
       for (let n = 0; n < nodes; n++) {
         assert.equal(await page.evaluate(t => window.__wildfrontTest.aimAt(t), type), true, 'should find ' + type);
-        for (let h = 0; h < hits; h++) { await page.locator('#touchMine').evaluate(el => el.click()); await page.waitForTimeout(620); }
+        for (let h = 0; h < hits; h++) { await page.locator('#touchMine').evaluate(el => el.click()); await page.waitForTimeout(1000); }
       }
     }
     await harvest('wood', 3, 3); console.log('PASS: wood harvesting');
@@ -42,6 +42,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     assert(state.wood >= 9 && state.stone >= 4 && state.crystal >= 6, 'harvesting should add the correct resources: ' + JSON.stringify(state));
     assert(feedback.started >= 8 && feedback.hits >= 8, 'harvesting should run through the action feedback lifecycle');
     assert(feedback.rewards >= 7 && feedback.completed >= 8, 'harvesting should settle rewards once and complete action animations');
+    assert(feedback.dropped === 0, 'normal-paced harvesting should not overflow the action queue');
     assert(feedback.treeFalls >= 3 && feedback.fractures >= 4 && feedback.lootFlights >= 7, 'harvest completion should produce resource-specific break and HUD flight feedback');
     console.log('PASS: event-driven action lifecycle, break feedback, HUD flight, reward settlement and animation completion');
 
