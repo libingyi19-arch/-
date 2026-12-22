@@ -26,6 +26,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 - Cancellable queued actions and an automatic repeated-action controller API with bounded queue capacity.
 - Action phase timing uses wall-clock elapsed time, so low render FPS cannot silently stretch action duration or hold queued actions indefinitely.
 - Construction placement and portal repair enter the same action queue and use world-positioned material/energy bursts.
+- Operating solar and drill machines emit periodic energy motes that travel to the energy HUD counter; this is visual-only and does not change the production calculation.
 - Runtime counters for tree falls, fracture pieces, HUD flights and visual errors.
 - Event counters exposed to browser smoke tests.
 - Visual/audio exceptions are isolated from the resource transaction.
@@ -34,7 +35,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 
 - The first-person arm/tool is a procedural prototype, not a final authored character rig or skeletal animation.
 - Tree/rock break presentation is a procedural prototype; authored high-quality fracture meshes, debris pooling, spatialized audio and full hand/arm skeletal animation remain follow-up work.
-- Harvesting, construction placement and portal repair now use the shared action contract; machine controls, standalone pickup, combat and production output still need adapters.
+- Harvesting, construction placement and portal repair now use the shared action contract; machine controls, standalone pickup and combat still need adapters. Machine production has a separate visual output pulse, while its resource accounting remains in the production simulation.
 - Automated smoke tests validate lifecycle and reward behavior; visual acceptance still requires real browser screenshots and multi-angle review.
 
 ## Acceptance gates
