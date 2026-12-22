@@ -36,7 +36,8 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     await harvest('crystal', 4, 2); console.log('PASS: crystal harvesting');
     let state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert(state.wood >= 9 && state.stone >= 4 && state.crystal >= 6, 'harvesting should add the correct resources');
-    const feedback = await page.evaluate(() => window.__wildfrontTest.feedback());\n    assert(feedback.started >= 8 && feedback.hits >= 8, 'harvesting should run through the action feedback lifecycle');
+    const feedback = await page.evaluate(() => window.__wildfrontTest.feedback());
+    assert(feedback.started >= 8 && feedback.hits >= 8, 'harvesting should run through the action feedback lifecycle');
     assert(feedback.rewards >= 3 && feedback.completed >= 8, 'harvesting should settle rewards once and complete action animations');
     console.log('PASS: event-driven action lifecycle, hit feedback, reward settlement and animation completion');
 
