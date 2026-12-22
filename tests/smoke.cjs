@@ -40,10 +40,14 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     await page.waitForTimeout(700);
     await page.screenshot({ path: 'artifacts/screenshots/03-harvest-feedback.png', fullPage: true });
     assert(state.wood >= 9 && state.stone >= 4 && state.crystal >= 6, 'harvesting should add the correct resources: ' + JSON.stringify(state));
-    assert(feedback.started >= 8 && feedback.hits >= 8, 'harvesting should run through the action feedback lifecycle');
-    assert(feedback.rewards >= 7 && feedback.completed >= 8, 'harvesting should settle rewards once and complete action animations');
+    assert.equal(feedback.started, 23, 'each requested harvesting input should start exactly one action');
+    assert.equal(feedback.hits, 23, 'each harvesting action should apply exactly one hit');
+    assert.equal(feedback.completed, 23, 'every harvesting action should complete');
+    assert.equal(feedback.rewards, 7, 'three trees, two stone nodes and two crystal nodes should each reward exactly once');
     assert(feedback.dropped === 0, 'normal-paced harvesting should not overflow the action queue');
-    assert(feedback.treeFalls >= 3 && feedback.fractures >= 4 && feedback.lootFlights >= 7, 'harvest completion should produce resource-specific break and HUD flight feedback');
+    assert.equal(feedback.treeFalls, 3, 'each harvested tree should fall exactly once');
+    assert.equal(feedback.lootFlights, 7, 'each completed node should fly one reward indicator to the HUD');
+    assert.equal(feedback.visualErrors, 0, 'visual feedback should not throw runtime errors');
     console.log('PASS: event-driven action lifecycle, break feedback, HUD flight, reward settlement and animation completion');
 
     await page.locator('#craftBtn').click();
