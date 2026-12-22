@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
   const errors = [];
   try {
     const context = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
-    const page = await context.newPage();\n    page.setDefaultTimeout(6000);
+    const page = await context.newPage();
+    page.setDefaultTimeout(6000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('requestfailed', r => errors.push('request failed: ' + r.url()));
