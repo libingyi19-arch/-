@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
     assert.equal(state.axe, 1, 'crafting should unlock the stone axe'); console.log('PASS: crafting');
     await page.locator('#closePanel').click();
-    await harvest('wood', 3, 2);
+    await harvest('wood', 2, 2);
     await harvest('stone', 3, 2);
     await page.locator('#craftBtn').click();
     await page.locator('.recipe').nth(2).locator('button').click();
