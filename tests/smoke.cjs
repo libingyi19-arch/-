@@ -43,7 +43,7 @@ const assert = require('node:assert/strict');
     await page.locator('.recipe').nth(2).locator('button').click();
     await page.locator('#closePanel').click();
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
-    assert(state.wood >= 6 && state.stone >= 3, 'materials should remain after crafting');
+    assert(state.wood < 7 && state.stone < 4, 'crafting a solar unit should consume its materials');
     assert.equal(await page.evaluate(() => window.__wildfrontTest.snapshot().solar), 0, 'equipping a solar unit should not count as a placed machine');
     await page.locator('#touchPlace').click();
     state = await page.evaluate(() => window.__wildfrontTest.snapshot());
