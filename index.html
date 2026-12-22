@@ -102,11 +102,13 @@ const ActionFeedbackSystem=(()=>{
  for(let i=0;i<3;i++){const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.085,3,6),gloveMat);finger.position.set(.12+i*.025,.12,-.09+i*.075);finger.rotation.z=-.35;arm.add(finger)}
  const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.03,.09,3,6),gloveMat);thumb.position.set(.015,.18,-.13);thumb.rotation.set(.35,0,.72);arm.add(thumb);
  const knuckleMat=new THREE.MeshStandardMaterial({color:0x9b704b,roughness:.88});for(let i=0;i<3;i++){const knuckle=new THREE.Mesh(new THREE.SphereGeometry(.022,7,6),knuckleMat);knuckle.position.set(.12+i*.025,.16,-.09+i*.075);arm.add(knuckle)}
- const blade=new THREE.Mesh(new THREE.BoxGeometry(.38,.16,.12),ironMat);blade.position.x=.05;head.add(blade);
- const axeEdge=new THREE.Mesh(new THREE.BoxGeometry(.08,.25,.16),ironMat);axeEdge.position.x=.22;head.add(axeEdge);
+ const axeShape=new THREE.Shape();axeShape.moveTo(-.08,-.09);axeShape.lineTo(.06,-.09);axeShape.lineTo(.18,-.16);axeShape.quadraticCurveTo(.31,0,.18,.16);axeShape.lineTo(.06,.09);axeShape.lineTo(-.08,.09);axeShape.closePath();
+ const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(axeShape,{depth:.09,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.018,curveSegments:5}),ironMat);blade.position.z=-.045;head.add(blade);
+ const axeEdge=new THREE.Mesh(new THREE.BoxGeometry(.035,.3,.12),ironMat);axeEdge.position.x=.18;head.add(axeEdge);
+ const socket=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.18,8),brassMat);socket.rotation.z=Math.PI/2;socket.position.x=-.045;head.add(socket);
  const pickTip=new THREE.Mesh(new THREE.ConeGeometry(.09,.25,6),ironMat);pickTip.rotation.z=-Math.PI/2;pickTip.position.x=.15;head.add(pickTip);
  const toolMode=index=>index===1?'axe':index===2?'pick':'hand';
- function setTool(index=state.selected){const mode=toolMode(index);blade.visible=mode==='axe';axeEdge.visible=mode==='axe';pickTip.visible=mode==='pick';handle.visible=mode!=='hand';ferrule.visible=mode!=='hand';head.visible=mode!=='hand';tool.visible=true}
+ function setTool(index=state.selected){const mode=toolMode(index);blade.visible=mode==='axe';axeEdge.visible=mode==='axe';socket.visible=mode==='axe';pickTip.visible=mode==='pick';handle.visible=mode!=='hand';ferrule.visible=mode!=='hand';head.visible=mode!=='hand';tool.visible=true}
  setTool();
  const fxMat={wood:new THREE.MeshStandardMaterial({color:0xc18a4d}),stone:new THREE.MeshStandardMaterial({color:0xaeb8b5}),crystal:new THREE.MeshStandardMaterial({color:0x75f5df,emissive:0x1a9f8d}),ore:new THREE.MeshStandardMaterial({color:0xc39ae9,emissive:0x46266a}),build:new THREE.MeshStandardMaterial({color:0xe6b76d,emissive:0x4d2c0a}),energy:new THREE.MeshStandardMaterial({color:0x74d8ff,emissive:0x1765a0})};
  const fxGeo=new THREE.TetrahedronGeometry(.075,0),particles=[];
