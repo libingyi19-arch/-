@@ -108,21 +108,22 @@ const ActionFeedbackSystem=(()=>{
  const seamMat=new THREE.MeshStandardMaterial({color:0x9bb4a6,roughness:.9});for(let i=0;i<4;i++){const stitch=new THREE.Mesh(new THREE.BoxGeometry(.012,.025,.008),seamMat);stitch.position.set(-.12+i*.026,-.1,.09);stitch.rotation.z=-.58;arm.add(stitch)}
  const axeShape=new THREE.Shape();axeShape.moveTo(-.08,-.09);axeShape.lineTo(.06,-.09);axeShape.lineTo(.18,-.16);axeShape.quadraticCurveTo(.31,0,.18,.16);axeShape.lineTo(.06,.09);axeShape.lineTo(-.08,.09);axeShape.closePath();
  const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(axeShape,{depth:.09,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.018,curveSegments:5}),ironMat);blade.position.z=-.045;head.add(blade);
+ const axeDetails=new THREE.Group(),pickDetails=new THREE.Group();head.add(axeDetails,pickDetails);
  const axeEdgeMat=new THREE.MeshStandardMaterial({color:0xd6e0dc,metalness:.88,roughness:.2});
  const axeEdge=new THREE.Mesh(new THREE.BoxGeometry(.032,.285,.105),axeEdgeMat);axeEdge.position.set(.185,0,.002);head.add(axeEdge);
- const axeSpine=new THREE.Mesh(new THREE.BoxGeometry(.13,.2,.115),ironMat);axeSpine.position.set(.025,0,0);head.add(axeSpine);
+ const axeSpine=new THREE.Mesh(new THREE.BoxGeometry(.13,.2,.115),ironMat);axeSpine.position.set(.025,0,0);axeDetails.add(axeSpine);
  const socket=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.2,12),brassMat);socket.rotation.z=Math.PI/2;socket.position.x=-.045;head.add(socket);
- const socketRim=new THREE.Mesh(new THREE.TorusGeometry(.074,.012,6,16),axeEdgeMat);socketRim.rotation.y=Math.PI/2;socketRim.position.x=-.13;head.add(socketRim);
+ const socketRim=new THREE.Mesh(new THREE.TorusGeometry(.074,.012,6,16),axeEdgeMat);socketRim.rotation.y=Math.PI/2;socketRim.position.x=-.13;axeDetails.add(socketRim);
  const axeBoltMat=new THREE.MeshStandardMaterial({color:0xe7c47a,metalness:.78,roughness:.24});
- for(const y of [-.055,.055]){const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.012,10),axeBoltMat);bolt.rotation.x=Math.PI/2;bolt.position.set(.005,y,.063);head.add(bolt)}
+ for(const y of [-.055,.055]){const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.012,10),axeBoltMat);bolt.rotation.x=Math.PI/2;bolt.position.set(.005,y,.063);axeDetails.add(bolt)}
  const pickTip=new THREE.Mesh(new THREE.ConeGeometry(.075,.28,8),axeEdgeMat);pickTip.rotation.z=-Math.PI/2;pickTip.position.x=.17;head.add(pickTip);
- const pickTail=new THREE.Mesh(new THREE.ConeGeometry(.068,.23,8),ironMat);pickTail.rotation.z=Math.PI/2;pickTail.position.x=-.18;head.add(pickTail);
- const pickCollar=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.14),ironMat);pickCollar.position.x=-.01;head.add(pickCollar);
+ const pickTail=new THREE.Mesh(new THREE.ConeGeometry(.068,.23,8),ironMat);pickTail.rotation.z=Math.PI/2;pickTail.position.x=-.18;pickDetails.add(pickTail);
+ const pickCollar=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.14),ironMat);pickCollar.position.x=-.01;pickDetails.add(pickCollar);
  const wrapMat=new THREE.MeshStandardMaterial({color:0x4a3022,roughness:.92});
  for(let i=0;i<5;i++){const wrap=new THREE.Mesh(new THREE.TorusGeometry(.057,.009,5,12),wrapMat);wrap.rotation.x=Math.PI/2;wrap.position.set(0,-.02+i*.055,0);tool.add(wrap)}
  const gripSeam=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.42,6),brassMat);gripSeam.position.set(.056,.24,0);tool.add(gripSeam);
  const toolMode=index=>index===1?'axe':index===2?'pick':'hand';
- function setTool(index=state.selected){const mode=toolMode(index);blade.visible=mode==='axe';axeEdge.visible=mode==='axe';socket.visible=mode==='axe';pickTip.visible=mode==='pick';handle.visible=mode!=='hand';ferrule.visible=mode!=='hand';head.visible=mode!=='hand';tool.visible=true}
+ function setTool(index=state.selected){const mode=toolMode(index);blade.visible=mode==='axe';axeEdge.visible=mode==='axe';socket.visible=mode==='axe';axeDetails.visible=mode==='axe';pickTip.visible=mode==='pick';pickDetails.visible=mode==='pick';handle.visible=mode!=='hand';ferrule.visible=mode!=='hand';head.visible=mode!=='hand';tool.visible=true}
  setTool();
  const fxMat={wood:new THREE.MeshStandardMaterial({color:0xc18a4d}),stone:new THREE.MeshStandardMaterial({color:0xaeb8b5}),crystal:new THREE.MeshStandardMaterial({color:0x75f5df,emissive:0x1a9f8d}),ore:new THREE.MeshStandardMaterial({color:0xc39ae9,emissive:0x46266a}),build:new THREE.MeshStandardMaterial({color:0xe6b76d,emissive:0x4d2c0a}),energy:new THREE.MeshStandardMaterial({color:0x74d8ff,emissive:0x1765a0})};
  const fxGeo=new THREE.TetrahedronGeometry(.075,0),particles=[];
