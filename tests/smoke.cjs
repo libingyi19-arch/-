@@ -54,6 +54,19 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
     assert.equal(feedback.visualErrors, 0, 'visual feedback should not throw runtime errors');
     console.log('PASS: event-driven action lifecycle, break feedback, HUD flight, reward settlement and animation completion');
 
+    const poseBefore = await page.evaluate(() => window.__wildfrontTest.feedback().completed);
+    assert.equal(await page.evaluate(() => window.__wildfrontTest.queueAction('wood')), true, 'pose acceptance action should queue');
+    await page.waitForFunction(() => window.__wildfrontTest.feedback().active, null, { timeout: 2000 });
+    await page.waitForTimeout(70);
+    const windupPose = await page.evaluate(() => window.__wildfrontTest.pose());
+    await page.waitForTimeout(130);
+    const swingPose = await page.evaluate(() => window.__wildfrontTest.pose());
+    assert.equal(windupPose.phase, 'prepare', 'first-person rig should visibly enter wind-up pose');
+    assert.equal(swingPose.phase, 'execute', 'first-person rig should visibly enter swing pose');
+    assert(Math.abs(swingPose.toolRotationZ - windupPose.toolRotationZ) > 0.35, 'tool should rotate through a visible swing arc');
+    await page.waitForFunction(n => { const f = window.__wildfrontTest.feedback(); return f.completed > n && !f.active && f.queued === 0; }, poseBefore, { timeout: 3000 });
+    console.log('PASS: continuous first-person wind-up and swing pose progression');
+
     const fallbackBefore = await page.evaluate(() => window.__wildfrontTest.feedback());
     assert.equal(await page.evaluate(() => { window.__wildfrontTest.pauseVisuals(true); return window.__wildfrontTest.queueAction('wood', true); }), true, 'fallback test should queue a valid harvest action');
     await page.waitForFunction(n => { const f = window.__wildfrontTest.feedback(); return f.completed > n && !f.active && f.queued === 0; }, fallbackBefore.completed, { timeout: 5000 });
