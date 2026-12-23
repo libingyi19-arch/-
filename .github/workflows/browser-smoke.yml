@@ -2,10 +2,14 @@ name: Browser smoke test
 
 on:
   push:
-    branches: [main, 3d-world-rebuild, art/high-end-stylized-foundation]
+    branches: [main, 3d-world-rebuild, art/high-end-stylized-foundation, feature/action-feedback-system]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: browser-smoke-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
