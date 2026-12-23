@@ -56,7 +56,7 @@ fs.mkdirSync('artifacts/screenshots', { recursive: true });
 
     const fallbackBefore = await page.evaluate(() => window.__wildfrontTest.feedback());
     assert.equal(await page.evaluate(() => { window.__wildfrontTest.pauseVisuals(true); return window.__wildfrontTest.queueAction('wood', true); }), true, 'fallback test should queue a valid harvest action');
-    await page.waitForTimeout(850);
+    await page.waitForFunction(n => { const f = window.__wildfrontTest.feedback(); return f.completed > n && !f.active && f.queued === 0; }, fallbackBefore.completed, { timeout: 5000 });
     const fallbackAfter = await page.evaluate(() => window.__wildfrontTest.feedback());
     assert.equal(fallbackAfter.executes, fallbackBefore.executes + 1, 'timer fallback must preserve the execute event');
     assert.equal(fallbackAfter.hits, fallbackBefore.hits + 1, 'hit settlement must run even while action animation updates are paused');
