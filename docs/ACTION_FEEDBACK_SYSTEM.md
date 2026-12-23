@@ -18,7 +18,7 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 
 ## Implemented in this prototype
 
-- First-person procedural forearm, glove, cuff and tool model with distinct axe/pick visibility and a timed prepare, swing, impact and recovery cycle.
+- First-person procedural forearm, glove, cuff and tool model with distinct axe/pick visibility and a timed prepare, swing, impact and recovery cycle. The current tool pass adds layered axe socket/rivets/cutting edge, pick head/counterpoint, grip wraps and glove/cuff hardware; these are still prototype geometry and need authored sculpted assets and visual review.
 - Resource-specific impact sound and material-colored debris.
 - Target recoil, staged visible crack marks and impact response.
 - Resource pickup motes and a HUD counter flight animation that travels from the world impact position to the matching resource counter.
