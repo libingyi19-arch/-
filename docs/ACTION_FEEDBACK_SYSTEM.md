@@ -35,11 +35,18 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 - Event counters exposed to browser smoke tests.
 - Visual/audio exceptions are isolated from the resource transaction.
 
+## Reliability hardening (2026-12-23)
+
+- The browser CI exposed a fallback-cleanup assertion after reward settlement. The fallback now runs completion cleanup in a `finally` block, so a visual/event exception cannot leave the active action locked.
+- UI refresh and autosave are guarded after the authoritative resource transaction; a presentation/storage exception is counted as a visual/runtime error and cannot undo or block the already-committed reward.
+- The browser test now waits for the observable completed/idle state instead of assuming a fixed 850 ms wall-clock delay. It still fails if the fallback does not release the action queue within five seconds.
+- Root cause class: completion cleanup was not protected against exceptions thrown during fallback settlement, and the test's fixed delay was sensitive to browser scheduling. Both code and test have been hardened; the updated CI result is still pending.
+
 ## Current limitations / next iterations
 
 - The first-person arm/tool is a procedural prototype, not a final authored character rig or skeletal animation.
 - Tree/rock break presentation is a procedural prototype; authored high-quality fracture meshes, debris pooling, spatialized audio and full hand/arm skeletal animation remain follow-up work.
-- Harvesting, construction placement, portal repair, crafting, upgrades and machine interaction now use the shared action contract; standalone pickup and combat still need adapters. Machine production has a separate visual output pulse, while its resource accounting remains in the production simulation.
+- Harvesting, construction placement, portal repair, crafting, upgrades and machine interaction now use the shared action contract; standalone pickup and combat still need adapters. The current game has no standalone dropped-item pickup or combat loop to bind to, so those adapters must be added alongside those gameplay systems rather than fabricating disconnected demo interactions. Machine production has a separate visual output pulse, while its resource accounting remains in the production simulation.
 - Automated smoke tests validate lifecycle and reward behavior; visual acceptance still requires real browser screenshots and multi-angle review.
 
 ## Acceptance gates
