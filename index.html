@@ -170,7 +170,7 @@ const ActionFeedbackSystem=(()=>{
  function startAuto(o){if(!o||!resources.includes(o))return false;unlockSound();autoTarget=o;autoClock=.62;return true}
  function stopAuto(){autoTarget=null;autoClock=0}
  function cancel(reason='cancelled'){if(active){active.cancelled=true;if(active.commitTimer)clearTimeout(active.commitTimer);if(active.fallbackTimer)clearTimeout(active.fallbackTimer);emit('ActionCancel',{actionId:active.id,target:active.target,settled:active.settled,reason});active=null}for(const a of queue){a.cancelled=true;emit('ActionCancel',{actionId:a.id,target:a.target,settled:a.settled,reason})}queue.length=0;stopAuto();tool.rotation.set(0,0,0);tool.position.set(.04,-.42,-1.25);arm.rotation.set(0,0,0)}
- function snapshot(){return {...metrics,queued:queue.length,active:!!active,auto:!!autoTarget,visualsPaused,rigVisible:camera.parent===scene&&arm.parent===camera&&tool.parent===camera&&arm.visible&&tool.visible,toolActive:handle.visible&&head.visible,toolMode:toolMode(state.selected)}}
+ function snapshot(){return {...metrics,queued:queue.length,active:!!active,activePhase:active?.phase||null,auto:!!autoTarget,visualsPaused,rigVisible:camera.parent===scene&&arm.parent===camera&&tool.parent===camera&&arm.visible&&tool.visible,toolActive:handle.visible&&head.visible,toolMode:toolMode(state.selected)}}
  return {enqueue,gesture,levelUp,productionPulse,setTool,pauseVisuals:value=>{visualsPaused=!!value},startAuto,stopAuto,cancel,update,snapshot,on};
 })();
 
@@ -204,6 +204,7 @@ if(new URLSearchParams(location.search).get('test')==='1')window.__wildfrontTest
  aimAt(type){const o=resources.find(r=>r.type===type);if(!o)return false;const bounds=new THREE.Box3().setFromObject(o.mesh),center=bounds.getCenter(new THREE.Vector3()),x=o.mesh.position.x,z=o.mesh.position.z;for(let i=0;i<96;i++){const a=i*Math.PI/48;camera.position.set(x+Math.cos(a)*4.2,1.7,z+Math.sin(a)*4.2);camera.rotation.order='YXZ';camera.lookAt(center);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);getTarget();if(target===o)return true}return false},
  aimAtMachine(){const o=machines[0];if(!o)return false;const center=o.mesh.position.clone().add(new THREE.Vector3(0,1,0));for(let i=0;i<96;i++){const a=i*Math.PI/48;camera.position.set(o.mesh.position.x+Math.cos(a)*3.2,1.7,o.mesh.position.z+Math.sin(a)*3.2);camera.rotation.order='YXZ';camera.lookAt(center);yaw=camera.rotation.y;pitch=camera.rotation.x;camera.updateMatrixWorld(true);getTarget();if(target===o)return true}return false},
  feedback(){return ActionFeedbackSystem.snapshot()},
+ pose(){return {phase:ActionFeedbackSystem.snapshot().active?ActionFeedbackSystem.snapshot().activePhase||null:null,toolRotationZ:tool.rotation.z,toolPositionY:tool.position.y,armRotationZ:arm.rotation.z}},
  queueAction(type,forceBreak=false){const o=resources.find(r=>r.type===type);if(!o)return false;if(forceBreak)o.hp=1;return ActionFeedbackSystem.enqueue(o)},
  pauseVisuals(value){ActionFeedbackSystem.pauseVisuals(value)},
  autoHarvest(type){const o=resources.find(r=>r.type===type);return ActionFeedbackSystem.startAuto(o)},
