@@ -40,14 +40,15 @@ Gameplay remains authoritative. A resource is damaged and rewarded at most once 
 - The browser CI exposed a fallback-cleanup assertion after reward settlement. The fallback now runs completion cleanup in a `finally` block, so a visual/event exception cannot leave the active action locked.
 - UI refresh and autosave are guarded after the authoritative resource transaction; a presentation/storage exception is counted as a visual/runtime error and cannot undo or block the already-committed reward.
 - The browser test now waits for the observable completed/idle state instead of assuming a fixed 850 ms wall-clock delay. It still fails if the fallback does not release the action queue within five seconds.
-- Root cause class: completion cleanup was not protected against exceptions thrown during fallback settlement, and the test's fixed delay was sensitive to browser scheduling. Both code and test have been hardened; the updated CI result is still pending.
+- Verified in GitHub Actions run `51220562806` (commit `887c674`): Chromium smoke passed, including 23 start/execute/hit/complete cycles, 7 single-settlement rewards, zero visual errors, tree falls, fracture pieces, HUD flights, paused-visual fallback recovery, cancellation, crafting, machine placement/operation, automatic repeat and hold-to-repeat. Five runtime screenshots were uploaded as artifact `17615693555`.
+- Root cause class: completion cleanup was not protected against exceptions thrown during fallback settlement, and the test's fixed delay was sensitive to browser scheduling. Both code and test hardening now have a passing Chromium run.
 
 ## Current limitations / next iterations
 
 - The first-person arm/tool is a procedural prototype, not a final authored character rig or skeletal animation.
-- Tree/rock break presentation is a procedural prototype; authored high-quality fracture meshes, debris pooling, spatialized audio and full hand/arm skeletal animation remain follow-up work.
+- Tree/rock break presentation is a procedural prototype; authored high-quality fracture meshes, debris pooling, spatialized audio and full hand/arm skeletal animation remain follow-up work. The current browser captures show that the overall world and resource silhouettes are still low-poly blockout quality; passing behavior tests is not visual-art acceptance.
 - Harvesting, construction placement, portal repair, crafting, upgrades and machine interaction now use the shared action contract; standalone pickup and combat still need adapters. The current game has no standalone dropped-item pickup or combat loop to bind to, so those adapters must be added alongside those gameplay systems rather than fabricating disconnected demo interactions. Machine production has a separate visual output pulse, while its resource accounting remains in the production simulation.
-- Automated smoke tests validate lifecycle and reward behavior; visual acceptance still requires real browser screenshots and multi-angle review.
+- Automated smoke tests validate lifecycle and reward behavior. Five browser captures now exist for world entry, first-person world, harvest feedback, axe equipped and machine interaction; these have been inspected and confirm functional framing, but also expose the low-detail blockout art. Visual acceptance still requires authored assets, multi-angle review and mobile device measurements.
 
 ## Acceptance gates
 
